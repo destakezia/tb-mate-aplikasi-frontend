@@ -10,6 +10,8 @@ import KaderComingSoon from './pages/kader/KaderComingSoon.jsx';
 
 import Beranda from './pages/pasien/Beranda.jsx';
 import Notifikasi from './pages/pasien/Notifikasi.jsx';
+import Pengobatan from './pages/pasien/Pengobatan.jsx';
+import KalenderDetail from './pages/pasien/KalenderDetail.jsx';
 
 /** Halaman yang butuh login. `role` = peran yang boleh membuka. */
 function Protected({ role, children }) {
@@ -36,6 +38,8 @@ export default function App() {
             <Route index element={<Navigate to="beranda" replace />} />
             <Route path="beranda" element={<Beranda />} />
             <Route path="notifikasi" element={<Notifikasi />} />
+            <Route path="pengobatan" element={<Pengobatan />} />
+            <Route path="pengobatan/kalender" element={<KalenderDetail />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
