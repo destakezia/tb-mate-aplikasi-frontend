@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Search, RefreshCw, Clock } from 'lucide-react';
+import { Search, RefreshCw, Clock, Eye } from 'lucide-react';
 import { nakes } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import { RisikoBadge } from '../../components/nakes/Charts.jsx';
-import { inisial } from '../../utils/tanggal.js';
-import Dialog from './Dialog.jsx';
+import { inisialSapaan } from '../../utils/tanggal.js';
+import { DetailDialog, EskalasiDialog } from './PasienDialogs.jsx';
+import Reassign from './Reassign.jsx';
 
 const FILTER = [['semua', 'Semua'], ['tinggi', 'Prioritas Tinggi'], ['perhatian', 'Perhatian'], ['normal', 'Normal']];
 const PER_PAGE = 6;
@@ -15,11 +16,9 @@ export default function Intervensi() {
   const [page, setPage] = useState(1);
   const { data, loading, reload } = useApi(() => nakes.intervensi({ q, risiko }), [q, risiko]);
   const { data: semua } = useApi(() => nakes.intervensi(), []);
-  const { data: kaderData } = useApi(() => nakes.kader(), []);
+  const [detail, setDetail] = useState(null);
   const [esk, setEsk] = useState(null);
-  const [catatan, setCatatan] = useState('');
   const [ra, setRa] = useState(null);
-  const [kaderId, setKaderId] = useState('');
   const [toast, setToast] = useState('');
 
   const list = data || [];
@@ -28,55 +27,43 @@ export default function Intervensi() {
   const count = (r) => (semua || []).filter((p) => p.risiko === r).length;
   const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2500); };
 
-  const kirimEskalasi = async () => {
-    await nakes.eskalasi(esk.id, catatan);
-    flash(`Kasus ${esk.nama} dieskalasi ke tim medis`);
-    setEsk(null);
-    setCatatan('');
-  };
-  const kirimReassign = async () => {
-    await nakes.reassign(ra.id, kaderId);
-    flash(`${ra.nama} dipindahkan ke kader baru`);
-    setRa(null);
-    reload();
-  };
-
   return (
     <>
       <div className="nk-page-head">
-        <div><h1>Intervensi</h1><p>Pasien eskalasi membutuhkan tindakan segera</p></div>
+        <div><h1>Intervensi</h1><p>Pasien terdeteksi membutuhkan tindakan segera</p></div>
         <button className="nk-btn" onClick={reload}><RefreshCw size={14} /> Refresh</button>
       </div>
       <div className="nk-stats three">
-        <div className="nk-stat t-red"><b>{count('tinggi')}</b><span>Prioritas Tinggi</span></div>
-        <div className="nk-stat t-yellow"><b>{count('perhatian')}</b><span>Perhatian</span></div>
+        <button className={`nk-stat t-red ${risiko === 'tinggi' ? 'on' : ''}`} onClick={() => { setRisiko('tinggi'); setPage(1); }}><b>{count('tinggi')}</b><span>Prioritas Tinggi</span></button>
+        <button className={`nk-stat t-yellow ${risiko === 'perhatian' ? 'on' : ''}`} onClick={() => { setRisiko('perhatian'); setPage(1); }}><b>{count('perhatian')}</b><span>Perhatian</span></button>
         <div className="nk-stat t-blue"><b>6</b><span>Follow-up Kader</span></div>
       </div>
 
       <section className="nk-panel">
         <div className="nk-panel-head">
           <div className="nk-search in"><Search size={14} /><input placeholder="Cari nama / ID pasien..." value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} aria-label="Cari pasien" /></div>
-          <div className="nk-seg">
+          <div className="nk-pills">
             {FILTER.map(([id, l]) => <button key={id} className={risiko === id ? 'active' : ''} onClick={() => { setRisiko(id); setPage(1); }}>{l}</button>)}
           </div>
         </div>
         <div className="nk-table-wrap">
           <table className="nk-table">
-            <thead><tr><th>Pasien & ID</th><th>Masalah</th><th>Lama Pengobatan</th><th>Pendamping</th><th>Sumber & Waktu</th><th>Aksi</th></tr></thead>
+            <thead><tr><th>Pasien & ID</th><th>Masalah</th><th>Lama Pengobatan</th><th>PMO/Kader</th><th>Sumber & Waktu</th><th>Aksi</th></tr></thead>
             <tbody>
               {loading && <tr><td colSpan={6} className="nk-empty">Memuat…</td></tr>}
               {!loading && shown.length === 0 && <tr><td colSpan={6} className="nk-empty">Tidak ada pasien.</td></tr>}
               {shown.map((p) => (
                 <tr key={p.id}>
-                  <td><b>{p.nama} <span className="nk-muted">({p.usia}thn)</span></b><small>{p.id}</small></td>
-                  <td><RisikoBadge risiko={p.risiko} /><small>{p.masalah}</small></td>
+                  <td><b>{p.nama} <span className="nk-muted">({p.usia} thn)</span></b><small>{p.id}</small></td>
+                  <td>{p.risiko !== 'normal' && <RisikoBadge risiko={p.risiko} />}<small>{p.masalah}</small></td>
                   <td><span className="nk-chip">{p.fase}</span></td>
-                  <td><div className="nk-row left"><span className="nk-av sm">{inisial(p.kader)}</span><div><b>{p.kader}</b><small>{p.wilayah}</small></div></div></td>
+                  <td><div className="nk-row left"><span className="nk-av sm dark">{inisialSapaan(p.kader)}</span><div><b>{p.kader}</b><small>{p.wilayah}</small></div></div></td>
                   <td>{p.sumber}<small><Clock size={10} /> {p.waktu}</small></td>
                   <td>
                     <div className="nk-actions">
-                      <button className={`nk-btn sm ${p.risiko === 'tinggi' ? 'danger' : 'warn'}`} onClick={() => setEsk(p)}>Eskalasi Medis</button>
-                      <button className="nk-btn sm" onClick={() => { setRa(p); setKaderId(''); }}>Re-assign</button>
+                      {p.risiko !== 'normal' && <button className={`nk-btn sm ${p.risiko === 'tinggi' ? 'danger' : 'warn'}`} onClick={() => setEsk(p)}>Eskalasi Medis</button>}
+                      <button className="nk-btn sm outline" onClick={() => setRa(p)}>Re-assign</button>
+                      <button className="nk-link sm" onClick={() => setDetail(p)}><Eye size={12} /> Detail</button>
                     </div>
                   </td>
                 </tr>
@@ -90,26 +77,9 @@ export default function Intervensi() {
         </div>
       </section>
 
-      <Dialog open={Boolean(esk)} title="Eskalasi Medis" onClose={() => setEsk(null)}
-        footer={<><button className="nk-btn" onClick={() => setEsk(null)}>Batal</button><button className="nk-btn danger" onClick={kirimEskalasi}>Kirim eskalasi</button></>}>
-        <p className="nk-muted">Kasus <b>{esk?.nama}</b> ({esk?.masalah}) akan diteruskan ke dokter penanggung jawab.</p>
-        <label className="nk-label" htmlFor="esk">CATATAN UNTUK DOKTER</label>
-        <textarea id="esk" className="nk-textarea" value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Contoh: mohon jadwalkan pemeriksaan ulang" />
-      </Dialog>
-
-      <Dialog open={Boolean(ra)} title="Re-assign Kader" onClose={() => setRa(null)}
-        footer={<><button className="nk-btn" onClick={() => setRa(null)}>Batal</button><button className="nk-btn primary" disabled={!kaderId} onClick={kirimReassign}>Simpan</button></>}>
-        <p className="nk-muted">Pindahkan pendamping <b>{ra?.nama}</b> dari {ra?.kader} ke:</p>
-        <div className="nk-pick">
-          {kaderData?.data.filter((k) => k.nama !== ra?.kader).map((k) => (
-            <label key={k.id} className={kaderId === k.id ? 'active' : ''}>
-              <input type="radio" name="kader" value={k.id} checked={kaderId === k.id} onChange={() => setKaderId(k.id)} />
-              <span className="nk-av sm">{inisial(k.nama)}</span>
-              <div><b>{k.nama}</b><small>{k.wilayah} · {k.pasien} pasien</small></div>
-            </label>
-          ))}
-        </div>
-      </Dialog>
+      <DetailDialog pasien={detail} onClose={() => setDetail(null)} onEskalasi={(p) => { setDetail(null); setEsk(p); }} />
+      <EskalasiDialog pasien={esk} onClose={() => setEsk(null)} onSent={(p) => { setEsk(null); flash(`Kasus ${p.nama} dieskalasi ke dokter paru`); }} />
+      <Reassign pasien={ra} onClose={() => setRa(null)} onDone={(p) => { setRa(null); flash(`${p.nama} dipindahkan ke kader baru`); reload(); }} />
       {toast && <div className="nk-toast">{toast}</div>}
     </>
   );

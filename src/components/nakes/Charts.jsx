@@ -1,5 +1,8 @@
-/** Grafik garis sederhana (SVG, tanpa library). series: [{ data: number[], color, dashed? }] */
-export function LineChart({ labels, series, min = 0, max = 100, height = 200, suffix = '%' }) {
+/**
+ * Grafik garis sederhana (SVG, tanpa library). series: [{ data: number[], color, dashed? }]
+ * bars (opsional): { data: number[], color, label } digambar sebagai batang di bagian bawah (skala sendiri).
+ */
+export function LineChart({ labels, series, bars, min = 0, max = 100, height = 200, suffix = '%' }) {
   const W = 600, H = height, P = { l: 34, r: 12, t: 12, b: 26 };
   const x = (i) => P.l + (i * (W - P.l - P.r)) / (labels.length - 1);
   const y = (v) => P.t + (1 - (v - min) / (max - min)) * (H - P.t - P.b);
@@ -14,6 +17,19 @@ export function LineChart({ labels, series, min = 0, max = 100, height = 200, su
         </g>
       ))}
       {labels.map((l, i) => <text key={l} x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill="#8a9594">{l}</text>)}
+      {bars && (() => {
+        const bMax = Math.max(...bars.data) || 1;
+        const bw = Math.min(26, (W - P.l - P.r) / labels.length / 2.4);
+        const base = H - P.b;
+        return bars.data.map((v, i) => {
+          const h = (v / bMax) * (H - P.t - P.b) * 0.4;
+          return (
+            <rect key={i} x={x(i) - bw / 2} y={base - h} width={bw} height={h} rx="3" fill={bars.color}>
+              <title>{`${labels[i]}: ${v} ${bars.label || ''}`}</title>
+            </rect>
+          );
+        });
+      })()}
       {series.map((s, si) => {
         const pts = s.data.map((v, i) => `${x(i)},${y(v)}`).join(' ');
         return (
@@ -63,6 +79,24 @@ export function StatCard({ value, label, sub, tone = 'green', Icon }) {
       <b>{value}</b>
       <span>{label}</span>
       {sub && <small>{sub}</small>}
+    </div>
+  );
+}
+
+/**
+ * Kartu ringkasan Dashboard (putih, ikon + badge di kanan atas, sesuai Figma).
+ * badge: { text, cls }  ·  danger: garis merah  ·  children: isi tambahan di bawah label.
+ */
+export function SummaryCard({ Icon, tone = 'green', badge, value, label, danger = false, children }) {
+  return (
+    <div className={`nk-sum-card t-${tone} ${danger ? 'danger' : ''}`}>
+      <div className="nk-row">
+        <span className="nk-stat-ic"><Icon size={16} /></span>
+        {badge && <span className={`nb ${badge.cls}`}>{badge.text}</span>}
+      </div>
+      <b>{value}</b>
+      <span>{label}</span>
+      {children}
     </div>
   );
 }

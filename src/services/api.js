@@ -63,18 +63,24 @@ const mockState = {
 const AKUN_KEY = 'tbmate_akun_terdaftar';
 const akunTerdaftar = () => JSON.parse(localStorage.getItem(AKUN_KEY) || '[]');
 const simpanAkun = (list) => localStorage.setItem(AKUN_KEY, JSON.stringify(list));
+// Kata sandi yang diganti lewat "Lupa sandi" / "Keamanan Akun" (mode mock)
+const SANDI_KEY = 'tbmate_sandi_baru';
+const sandiBaru = () => JSON.parse(localStorage.getItem(SANDI_KEY) || '{}');
+const simpanSandiBaru = (email, password) => localStorage.setItem(SANDI_KEY, JSON.stringify({ ...sandiBaru(), [email]: password }));
+const sandiAkun = (email, bawaan) => sandiBaru()[email] ?? bawaan;
+const emailTerdaftar = (e) => mock.akunDemo.some((a) => a.email === e) || akunTerdaftar().some((a) => a.email === e);
 
 function mockLogin(email, password, { role } = {}) {
   const e = email.trim().toLowerCase();
   const demo = mock.akunDemo.find((a) => a.email === e);
   if (demo) {
-    if (password !== mock.PASSWORD_DEMO) return Promise.reject(new Error('Kata sandi salah. Akun demo memakai sandi: tbmate123'));
+    if (password !== sandiAkun(e, mock.PASSWORD_DEMO)) return Promise.reject(new Error('Kata sandi salah.'));
     if (role && demo.role !== role) return Promise.reject(new Error('Akun ini bukan akun tenaga kesehatan.'));
     return delay({ token: `mock-token-${demo.role}`, user: demo.user });
   }
   const akun = akunTerdaftar().find((a) => a.email === e);
   if (!akun) return Promise.reject(new Error('Email belum terdaftar. Silakan daftar terlebih dahulu.'));
-  if (akun.password !== password) return Promise.reject(new Error('Kata sandi salah.'));
+  if (sandiAkun(e, akun.password) !== password) return Promise.reject(new Error('Kata sandi salah.'));
   if (role && akun.user.role !== role) return Promise.reject(new Error('Akun ini bukan akun tenaga kesehatan.'));
   return delay({ token: `mock-token-${akun.user.role || 'baru'}`, user: akun.user });
 }
@@ -112,6 +118,53 @@ export const auth = {
   },
 
   me: () => (USE_MOCK ? delay(mock.pasien) : request('/auth/me')),
+
+  // ---- Lupa kata sandi: email -> kode 6 angka -> sandi baru ----
+  lupaSandi: (email) => {
+    if (!USE_MOCK) return request('/auth/lupa-sandi', { method: 'POST', body: { email } });
+    if (!emailTerdaftar(email.trim().toLowerCase())) return Promise.reject(new Error('Email tidak terdaftar.'));
+    return delay({ ok: true }, 500);
+  },
+  /** Mode mock menerima kode 6 angka apa pun. Response: { resetToken } */
+  verifikasiKode: (email, kode) =>
+    USE_MOCK
+      ? delay({ resetToken: `reset-${email.trim().toLowerCase()}` }, 400)
+      : request('/auth/lupa-sandi/verifikasi', { method: 'POST', body: { email, kode } }),
+  resetSandi: (resetToken, password) => {
+    if (!USE_MOCK) return request('/auth/lupa-sandi/reset', { method: 'POST', body: { resetToken, password } });
+    simpanSandiBaru(resetToken.replace(/^reset-/, ''), password);
+    return delay({ ok: true }, 400);
+  },
+  /** Ganti sandi dari menu Keamanan Akun (user sudah login). */
+  ubahSandi: (email, lama, baru) => {
+    if (!USE_MOCK) return request('/auth/sandi', { method: 'PUT', body: { lama, baru } });
+    const e = (email || '').toLowerCase();
+    const demo = mock.akunDemo.find((a) => a.email === e);
+    const akun = akunTerdaftar().find((a) => a.email === e);
+    const sekarang = sandiAkun(e, demo ? mock.PASSWORD_DEMO : akun?.password);
+    if (lama !== sekarang) return Promise.reject(new Error('Kata sandi lama salah.'));
+    simpanSandiBaru(e, baru);
+    return delay({ ok: true }, 400);
+  },
+};
+
+// ---------------- AKUN (menu profil: data diri, notifikasi, bahasa, FAQ) ----------------
+const PREF_KEY = 'tbmate_preferensi';
+const prefAkun = () => ({ ...mock.preferensiAkun, ...JSON.parse(localStorage.getItem(PREF_KEY) || '{}') });
+
+export const akun = {
+  /** Ubah data diri. data: { nama, telepon, alamat, tanggalLahir, gender } */
+  ubahProfil: (data) => (USE_MOCK ? delay({ ok: true, ...data }, 400) : request('/akun/profil', { method: 'PUT', body: data })),
+  /** { pengingatObat, pengingatKontrol, pesanKader, forum, jamPengingat, bahasa } */
+  preferensi: () => (USE_MOCK ? delay(prefAkun()) : request('/akun/preferensi')),
+  simpanPreferensi: (data) => {
+    if (!USE_MOCK) return request('/akun/preferensi', { method: 'PUT', body: data });
+    localStorage.setItem(PREF_KEY, JSON.stringify({ ...prefAkun(), ...data }));
+    return delay({ ok: true });
+  },
+  faq: () => (USE_MOCK ? delay(mock.faq) : request('/master/faq')),
+  /** Kirim pesan ke tim dukungan. */
+  kirimBantuan: (pesan) => (USE_MOCK ? delay({ ok: true }, 500) : request('/akun/bantuan', { method: 'POST', body: { pesan } })),
 };
 
 // ---------------- BERANDA ----------------
@@ -379,9 +432,9 @@ export const nakes = {
       ? delay({
           ringkasan: mn.ringkasan,
           telemetri: mn.telemetri,
-          prioritas: nakesState.intervensi.filter((p) => p.risiko !== 'normal').slice(0, 5),
+          prioritas: nakesState.intervensi.filter((p) => p.risiko !== 'normal').slice(0, 3),
           tren: mn.tren,
-          bebanKader: nakesState.kader.slice(0, 4),
+          bebanKader: [...nakesState.kader].sort((a, b) => b.sukses - a.sukses).slice(0, 4),
         })
       : request('/nakes/dashboard'),
 
@@ -424,6 +477,16 @@ export const nakes = {
   },
 
   kader: () => (USE_MOCK ? delay({ ringkasan: mn.ringkasanKader, data: nakesState.kader }) : request('/nakes/kader')),
+
+  /** Ubah data kader. data: { nama, wilayah, telepon, email, status } */
+  ubahKader: (id, data) => {
+    if (!USE_MOCK) return request(`/nakes/kader/${id}`, { method: 'PUT', body: data });
+    nakesState.kader = nakesState.kader.map((k) => (k.id === id ? { ...k, ...data } : k));
+    return delay(nakesState.kader.find((k) => k.id === id), 400);
+  },
+
+  /** Bagi ulang pasien dampingan seorang kader ke kader lain di wilayah terdekat. */
+  distribusiUlang: (id) => (USE_MOCK ? delay({ ok: true, dipindahkan: 3 }, 500) : request(`/nakes/kader/${id}/distribusi-ulang`, { method: 'POST' })),
 
   /** data: { nama, wilayah, telepon, email } */
   tambahKader: (data) => {

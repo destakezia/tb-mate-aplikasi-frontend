@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Save } from 'lucide-react';
-import { nakes } from '../../services/api.js';
+import { Save, KeyRound } from 'lucide-react';
+import { nakes, auth } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
+import { useAuth } from '../../context/AuthContext.jsx';
 
-const TABS = ['Info Faskes', 'Notifikasi', 'Audit Log'];
+const TABS = ['Info Faskes', 'Notifikasi', 'Audit Log', 'Akun'];
 const FIELDS = [
   ['nama', 'NAMA FASKES'], ['kode', 'KODE FASKES'], ['alamat', 'ALAMAT'],
   ['telepon', 'TELEPON'], ['email', 'EMAIL'], ['penanggungJawab', 'PENANGGUNG JAWAB TB'],
@@ -17,6 +18,50 @@ const PREF = [
 function Toggle({ on, onChange, label }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} className={`nk-toggle ${on ? 'on' : ''}`} onClick={() => onChange(!on)}><i /></button>
+  );
+}
+
+/** Ganti kata sandi akun dashboard. */
+function UbahSandi() {
+  const { user } = useAuth();
+  const [f, setF] = useState({ lama: '', baru: '', ulang: '' });
+  const [msg, setMsg] = useState({ ok: '', err: '' });
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const simpan = async (e) => {
+    e.preventDefault();
+    if (f.baru.length < 8) return setMsg({ ok: '', err: 'Kata sandi baru minimal 8 karakter.' });
+    if (f.baru !== f.ulang) return setMsg({ ok: '', err: 'Konfirmasi kata sandi tidak sama.' });
+    try {
+      await auth.ubahSandi(user?.email, f.lama, f.baru);
+      setF({ lama: '', baru: '', ulang: '' });
+      setMsg({ ok: 'Kata sandi berhasil diganti.', err: '' });
+    } catch (er) {
+      setMsg({ ok: '', err: er.message });
+    }
+  };
+  return (
+    <div className="nk-grid2">
+      <section className="nk-panel">
+        <div className="nk-panel-head"><h2>Informasi Akun</h2></div>
+        <dl className="nk-sum">
+          <dt>Nama</dt><dd>{user?.nama}</dd>
+          <dt>Email</dt><dd>{user?.email}</dd>
+          <dt>Jabatan</dt><dd>{user?.jabatan}</dd>
+          <dt>Faskes</dt><dd>{user?.faskesLengkap}</dd>
+        </dl>
+      </section>
+      <form className="nk-panel" onSubmit={simpan} noValidate>
+        <div className="nk-panel-head"><h2>Ubah Kata Sandi</h2></div>
+        <div className="nk-form one">
+          <label>KATA SANDI LAMA<input type="password" className="nk-field" value={f.lama} onChange={set('lama')} /></label>
+          <label>KATA SANDI BARU<input type="password" className="nk-field" value={f.baru} onChange={set('baru')} /></label>
+          <label>KONFIRMASI KATA SANDI BARU<input type="password" className="nk-field" value={f.ulang} onChange={set('ulang')} /></label>
+        </div>
+        {msg.err && <p className="error-text">{msg.err}</p>}
+        {msg.ok && <p className="nk-muted">{msg.ok}</p>}
+        <button className="nk-btn primary block"><KeyRound size={14} /> Simpan Kata Sandi</button>
+      </form>
+    </div>
   );
 }
 
@@ -81,6 +126,7 @@ export default function Pengaturan() {
         </div>
       )}
       {tab === 1 && prefPanel}
+      {tab === 3 && <UbahSandi />}
       {tab === 2 && (
         <section className="nk-panel">
           <div className="nk-panel-head"><h2>Audit Log</h2></div>

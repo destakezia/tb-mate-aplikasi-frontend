@@ -4,7 +4,7 @@ import { Search, Plus } from 'lucide-react';
 import { nakes } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import { RisikoBadge } from '../../components/nakes/Charts.jsx';
-import { inisial } from '../../utils/tanggal.js';
+import { inisialSapaan } from '../../utils/tanggal.js';
 import Dialog from './Dialog.jsx';
 
 const KOSONG = { nama: '', nik: '', usia: '', gender: 'Laki-Laki', fase: 'Fase Intensif', kaderId: '', telepon: '', alamat: '' };
@@ -63,7 +63,7 @@ export default function ManajemenPasien() {
               {!loading && data?.data.length === 0 && <tr><td colSpan={5} className="nk-empty">Pasien tidak ditemukan.</td></tr>}
               {data?.data.map((p) => (
                 <tr key={p.id}>
-                  <td><div className="nk-row left"><span className="nk-av sm">{inisial(p.nama)}</span><div><b>{p.nama}, {p.usia} thn</b><small>{p.id}</small></div></div></td>
+                  <td><div className="nk-row left"><span className="nk-av sm">{inisialSapaan(p.nama)}</span><div><b>{p.nama}, {p.usia} thn</b><small>{p.id}</small></div></div></td>
                   <td><span className="nk-chip">{p.fase}</span><div style={{ marginTop: 4 }}><RisikoBadge risiko={p.risiko} /></div></td>
                   <td><b>{p.kader}</b><small>{p.wilayah}</small></td>
                   <td>
@@ -83,7 +83,7 @@ export default function ManajemenPasien() {
       <Dialog open={Boolean(detail)} title="Detail Pasien" onClose={() => setDetail(null)} footer={<button className="nk-btn primary" onClick={() => setDetail(null)}>Tutup</button>}>
         {detail && (
           <div className="nk-detail">
-            <div className="nk-row left"><span className="nk-av">{inisial(detail.nama)}</span><div><b>{detail.nama}</b><small>{detail.id} · {detail.usia} tahun</small></div></div>
+            <div className="nk-row left"><span className="nk-av">{inisialSapaan(detail.nama)}</span><div><b>{detail.nama}</b><small>{detail.id} · {detail.usia} tahun</small></div></div>
             <dl>
               <dt>Fase</dt><dd>{detail.fase}</dd>
               <dt>Status</dt><dd><RisikoBadge risiko={detail.risiko} /></dd>
