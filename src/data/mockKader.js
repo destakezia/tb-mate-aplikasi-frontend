@@ -44,9 +44,9 @@ export const pasienDampingan = [
 
 export const tugasHariIni = [
   { id: 1, jam: '08.00', judul: 'Melakukan kunjungan ke rumah Alya Putri', lokasi: 'Jl. Kaputih IIIC, NO 1', deskripsi: 'Pantau langsung pasien minum obat pagi dan cek stok obat yang tersisa.', selesai: true },
-  { id: 2, jam: '12.00', judul: 'Jemput pasien yang baru terindikasi TB ke puskesmas', lokasi: 'Puskesmas Sukolilo', deskripsi: 'Ambil stok OAT untuk 3 pasien fase lanjutan di bagian farmasi.', selesai: false },
-  { id: 3, jam: '16.00', judul: 'Melakukan agenda penyuluhan kepada warga', lokasi: 'Balai Warga Sukolilo', deskripsi: 'Sosialisasi gejala TB dan pentingnya pengobatan tuntas kepada warga RW 03.', selesai: false },
-  { id: 4, jam: '20.30', judul: 'Memastikan semua pasien meminum obat malam', lokasi: '', deskripsi: 'Ingatkan jadwal minum obat malam dan tanyakan keluhan mual.', selesai: false },
+  { id: 2, jam: '12.00', judul: 'Jemput pasien yang baru terindikasi TB ke puskesmas', lokasi: 'Puskesmas Sukolilo', deskripsi: 'Pasien bersama Ibu Ari dan siap dijemput di area depan puskesmas', selesai: false },
+  { id: 3, jam: '16.00', judul: 'Melakukan agenda penyuluhan kepada warga', lokasi: 'Balai Warga Sukolilo', deskripsi: '', selesai: false },
+  { id: 4, jam: '20.30', judul: 'Memastikan semua pasien meminum obat malam', lokasi: '', deskripsi: 'Bu Dewi kemarin lupa konfirmasi jadi perlu diingatkan hari ini', selesai: false },
 ];
 
 /** tingkat: 'darurat' | 'sedang' | 'ringan' */
@@ -113,5 +113,5 @@ export const hambatanKunjungan = [
 export const profilKader = {
   id: 'KDR-0007', nama: 'Rara Rahayu', peran: 'Kader/PMO', instansi: 'RS Universitas Airlangga',
   telepon: '+62 812-3456-7890', email: 'rararahayu@gmail.com', wilayah: 'Kelurahan Sukolilo, Surabaya',
-  performa: { pasienDampingan: 18, followUpSelesai: 87, kunjunganBulanIni: 12, targetKunjungan: 16 },
+  performa: { pasienDampingan: 18, followUpSelesai: 87, bulanAktif: 12, kunjunganBulanIni: 12, targetKunjungan: 16 },
 };

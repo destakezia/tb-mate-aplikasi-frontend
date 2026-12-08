@@ -9,13 +9,13 @@ import '../../styles/profil.css';
 import '../../styles/pengobatan.css';
 
 const MENU = [
-  { Icon: User, title: 'Profil Saya', desc: 'Edit data diri dan foto profil' },
+  { Icon: User, title: 'Profil Saya', desc: 'Edit data diri dan kontak' },
   { Icon: Building2, title: 'Wilayah Kerja', desc: 'Faskes yang terhubung' },
-  { Icon: Bell, title: 'Pengaturan Notifikasi', desc: 'Atur waktu dan jenis pengingat' },
+  { Icon: Bell, title: 'Pengaturan Notifikasi', desc: 'Atur waktu dan jenis reminder' },
   { Icon: Globe, title: 'Bahasa', desc: 'Indonesia' },
   { Icon: Lock, title: 'Keamanan Akun', desc: 'Ubah PIN atau kata sandi' },
-  { Icon: FileText, title: 'Kebijakan Privasi', desc: 'Cara kami mengelola data' },
-  { Icon: CircleHelp, title: 'Bantuan & FAQ', desc: 'Hubungi tim dukungan' },
+  { Icon: FileText, title: 'Kebijakan Privasi', desc: 'Cara kami menjaga data kamu' },
+  { Icon: CircleHelp, title: 'Bantuan & FAQ', desc: 'Hubungi tim dukungan TB Mate' },
 ];
 
 export default function ProfilKader() {
@@ -44,6 +44,7 @@ export default function ProfilKader() {
           <div className="stats">
             <div className="stat"><b>{p.performa.pasienDampingan}</b><span>Pasien Dampingan</span></div>
             <div className="stat"><b>{p.performa.followUpSelesai}%</b><span>Follow-up Selesai</span></div>
+            <div className="stat"><b>{p.performa.bulanAktif}</b><span>Bulan Aktif</span></div>
           </div>
           <div className="row-between xs" style={{ marginTop: 12 }}>
             <span className="muted">Kunjungan bulan ini</span>

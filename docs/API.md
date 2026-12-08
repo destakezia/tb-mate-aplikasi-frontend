@@ -242,7 +242,7 @@ Data contoh lengkap: [`src/data/mockKader.js`](../src/data/mockKader.js). Semua 
 | GET | `/kader/beranda` | Profil singkat, tugas hari ini, 2 inbox teratas, ringkasan pasien | Beranda |
 | GET | `/kader/inbox` | Semua pesan urgensi | Inbox Urgensi |
 | GET | `/kader/tugas/:id` | Detail tugas | Detail Tugas |
-| POST | `/kader/tugas` | Buat tugas `{ judul, jam: "HH:mm", lokasi?, deskripsi? }` | Buat Tugas |
+| POST | `/kader/tugas` | Buat tugas `{ judul, jam: "HH:mm", lokasi? }` | Buat Tugas |
 | PATCH | `/kader/tugas/:id` | Tandai selesai `{ selesai: true }` | Beranda, Detail Tugas |
 | GET | `/kader/pasien` | Daftar pasien dampingan | Pasien |
 | GET | `/kader/pasien/:id` | Detail + kalender + riwayat minum + keluhan + jadwal faskes + follow-up | Detail Pasien |
@@ -322,7 +322,7 @@ Setelah dicatat, `status` menjadi `"selesai"` dan `hasil` berisi `{ "kondisi": "
 {
   "nama": "Rara Rahayu", "peran": "Kader/PMO", "instansi": "RS Universitas Airlangga",
   "telepon": "+62 812-3456-7890", "email": "rararahayu@gmail.com", "wilayah": "Kelurahan Sukolilo, Surabaya",
-  "performa": { "pasienDampingan": 18, "followUpSelesai": 87, "kunjunganBulanIni": 12, "targetKunjungan": 16 }
+  "performa": { "pasienDampingan": 18, "followUpSelesai": 87, "bulanAktif": 12, "kunjunganBulanIni": 12, "targetKunjungan": 16 }
 }
 ```
 
