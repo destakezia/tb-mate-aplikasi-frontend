@@ -12,6 +12,9 @@ import Beranda from './pages/pasien/Beranda.jsx';
 import Notifikasi from './pages/pasien/Notifikasi.jsx';
 import Pengobatan from './pages/pasien/Pengobatan.jsx';
 import KalenderDetail from './pages/pasien/KalenderDetail.jsx';
+import Kesehatan from './pages/pasien/Kesehatan.jsx';
+import LaporKeluhan from './pages/pasien/LaporKeluhan.jsx';
+import RiwayatLaporan from './pages/pasien/RiwayatLaporan.jsx';
 
 /** Halaman yang butuh login. `role` = peran yang boleh membuka. */
 function Protected({ role, children }) {
@@ -40,6 +43,9 @@ export default function App() {
             <Route path="notifikasi" element={<Notifikasi />} />
             <Route path="pengobatan" element={<Pengobatan />} />
             <Route path="pengobatan/kalender" element={<KalenderDetail />} />
+            <Route path="kesehatan" element={<Kesehatan />} />
+            <Route path="kesehatan/lapor" element={<LaporKeluhan />} />
+            <Route path="kesehatan/riwayat" element={<RiwayatLaporan />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
