@@ -8,6 +8,9 @@ import SignUp from './pages/auth/SignUp.jsx';
 import RoleSelect from './pages/auth/RoleSelect.jsx';
 import KaderComingSoon from './pages/kader/KaderComingSoon.jsx';
 
+import Beranda from './pages/pasien/Beranda.jsx';
+import Notifikasi from './pages/pasien/Notifikasi.jsx';
+
 /** Halaman yang butuh login. `role` = peran yang boleh membuka. */
 function Protected({ role, children }) {
   const { user } = useAuth();
@@ -31,6 +34,8 @@ export default function App() {
 
           <Route path="/pasien" element={<Protected role="pasien"><PasienLayout /></Protected>}>
             <Route index element={<Navigate to="beranda" replace />} />
+            <Route path="beranda" element={<Beranda />} />
+            <Route path="notifikasi" element={<Notifikasi />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
