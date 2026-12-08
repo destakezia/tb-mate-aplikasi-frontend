@@ -1,0 +1,57 @@
+import { createContext, useContext, useState } from 'react';
+import { auth, setToken } from '../services/api.js';
+
+const AuthContext = createContext(null);
+const USER_KEY = 'tbmate_user';
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(() => {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  });
+
+  const save = (u) => {
+    setUser(u);
+    if (u) localStorage.setItem(USER_KEY, JSON.stringify(u));
+    else localStorage.removeItem(USER_KEY);
+  };
+
+  const login = async (payload) => {
+    const { token, user: u } = await auth.login(payload);
+    setToken(token);
+    save(u);
+    return u;
+  };
+
+  const register = async (payload) => {
+    const { token, user: u } = await auth.register(payload);
+    setToken(token);
+    save(u);
+    return u;
+  };
+
+  const loginGoogle = async () => {
+    const { token, user: u } = await auth.loginGoogle();
+    setToken(token);
+    save(u);
+    return u;
+  };
+
+  const chooseRole = async (role) => {
+    await auth.setRole(role);
+    save({ ...user, role });
+  };
+
+  const logout = () => {
+    setToken(null);
+    save(null);
+  };
+
+  return (
+    <AuthContext.Provider value={{ user, login, register, loginGoogle, chooseRole, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export const useAuth = () => useContext(AuthContext);
