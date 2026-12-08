@@ -55,7 +55,7 @@ img { max-width: 100%; display: block; }
   background: var(--bg);
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 @media (min-width: 600px) {
   body { padding: 24px 0; }
@@ -63,7 +63,7 @@ img { max-width: 100%; display: block; }
     min-height: calc(100vh - 48px);
     border-radius: 28px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-    overflow: hidden;
+    overflow: clip;
   }
 }
 
