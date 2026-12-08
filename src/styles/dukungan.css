@@ -66,3 +66,10 @@
 .visit p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
 .tabs, .days { scrollbar-width: none; }
 .tabs::-webkit-scrollbar, .days::-webkit-scrollbar { display: none; }
+
+/* Ornamen: pola titik halus di kartu menu dukungan */
+.menu-card { position: relative; overflow: hidden; }
+.menu-card::after {
+  content: ''; position: absolute; right: -10px; bottom: -10px; width: 70px; height: 70px; pointer-events: none;
+  background-image: radial-gradient(var(--primary-soft-2) 1.5px, transparent 1.6px); background-size: 10px 10px; opacity: .7;
+}
