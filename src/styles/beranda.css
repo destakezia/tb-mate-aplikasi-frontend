@@ -40,7 +40,7 @@
 .phases { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .phase { background: #f5f7f7; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; }
 .phase b { display: block; font-size: 12px; font-weight: 600; }
-.phase span { display: block; font-size: 10px; color: var(--muted); margin: 2px 0 8px; }
+.phase .dur { display: block; font-size: 10px; color: var(--muted); margin: 2px 0 8px; }
 
 /* Jadwal minum obat (dipakai juga di kalender detail) */
 .schedule { display: flex; flex-direction: column; gap: 12px; }

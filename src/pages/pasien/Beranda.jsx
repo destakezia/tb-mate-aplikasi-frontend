@@ -124,7 +124,7 @@ export default function Beranda() {
                 {data.progres.fase.map((f) => (
                   <div className="phase" key={f.nama}>
                     <b>{f.nama}</b>
-                    <span>{f.durasi}</span>
+                    <span className="dur">{f.durasi}</span>
                     {f.status === 'selesai' ? (
                       <span className="badge badge-solid" style={{ display: 'inline-flex', margin: 0 }}>Selesai</span>
                     ) : (
