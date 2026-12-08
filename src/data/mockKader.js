@@ -43,18 +43,18 @@ export const pasienDampingan = [
 ];
 
 export const tugasHariIni = [
-  { id: 1, jam: '08.00', judul: 'Kunjungan rumah Alya Putri', lokasi: 'Jl. Kaputih IIIC, NO 1', deskripsi: 'Pantau langsung pasien minum obat pagi dan cek stok obat yang tersisa.', selesai: true },
-  { id: 2, jam: '12.00', judul: 'Ambil stok obat pasien', lokasi: 'Puskesmas Sukolilo', deskripsi: 'Ambil stok OAT untuk 3 pasien fase lanjutan di bagian farmasi.', selesai: false },
-  { id: 3, jam: '16.00', judul: 'Penyuluhan TB warga', lokasi: 'Balai Warga Sukolilo', deskripsi: 'Sosialisasi gejala TB dan pentingnya pengobatan tuntas kepada warga RW 03.', selesai: false },
-  { id: 4, jam: '20.30', judul: 'Telepon Ahmad Fauzi', lokasi: '', deskripsi: 'Ingatkan jadwal minum obat malam dan tanyakan keluhan mual.', selesai: false },
+  { id: 1, jam: '08.00', judul: 'Melakukan kunjungan ke rumah Alya Putri', lokasi: 'Jl. Kaputih IIIC, NO 1', deskripsi: 'Pantau langsung pasien minum obat pagi dan cek stok obat yang tersisa.', selesai: true },
+  { id: 2, jam: '12.00', judul: 'Jemput pasien yang baru terindikasi TB ke puskesmas', lokasi: 'Puskesmas Sukolilo', deskripsi: 'Ambil stok OAT untuk 3 pasien fase lanjutan di bagian farmasi.', selesai: false },
+  { id: 3, jam: '16.00', judul: 'Melakukan agenda penyuluhan kepada warga', lokasi: 'Balai Warga Sukolilo', deskripsi: 'Sosialisasi gejala TB dan pentingnya pengobatan tuntas kepada warga RW 03.', selesai: false },
+  { id: 4, jam: '20.30', judul: 'Memastikan semua pasien meminum obat malam', lokasi: '', deskripsi: 'Ingatkan jadwal minum obat malam dan tanyakan keluhan mual.', selesai: false },
 ];
 
 /** tingkat: 'darurat' | 'sedang' | 'ringan' */
 export const inboxUrgensi = [
-  { id: 1, pasienId: 'TB-2024-0042', nama: 'Alya Putri', jam: '07:00', tingkat: 'darurat', judul: 'Telat minum obat', isi: 'Pasien belum mengonfirmasi minum obat pagi selama 4 hari.' },
-  { id: 2, pasienId: 'TB-2024-0051', nama: 'Ahmad Fauzi', jam: '06:45', tingkat: 'darurat', judul: 'Gejala berat', isi: 'Batuk berdahak disertai darah dan mual-mual.' },
-  { id: 3, pasienId: 'TB-2024-0063', nama: 'Teguh Prasetyo', jam: 'Kemarin', tingkat: 'sedang', judul: 'Efek samping', isi: 'Pusing, mual, dan demam setelah minum obat.' },
-  { id: 4, pasienId: 'TB-2024-0019', nama: 'Ratna Dewi', jam: 'Kemarin', tingkat: 'ringan', judul: 'Efek samping ringan', isi: 'Badan meriang dan air kencing berwarna merah.' },
+  { id: 1, pasienId: 'TB-2024-0042', nama: 'Alya Putri', jam: '07:00', tingkat: 'darurat', judul: 'Telat minum obat', isi: 'Telat minum obat pada pagi ini, pukul 07:00' },
+  { id: 2, pasienId: 'TB-2024-0051', nama: 'Ahmad Fauzi', jam: '07:00', tingkat: 'darurat', judul: 'Gejala berat', isi: 'Mengalami gejala berat berupa batuk berdahak disertai darah dan mual-mual' },
+  { id: 3, pasienId: 'TB-2024-0063', nama: 'Teguh Prasetyo', jam: '07:00', tingkat: 'sedang', judul: 'Efek samping', isi: 'Mengalami pusing dan mual-mual disertai demam' },
+  { id: 4, pasienId: 'TB-2024-0019', nama: 'Ratna Dewi', jam: '07:00', tingkat: 'ringan', judul: 'Efek samping ringan', isi: 'Badan meriang dan air kencing berwarna merah' },
 ];
 
 export const kalenderPasien = {

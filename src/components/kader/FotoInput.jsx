@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { ImagePlus, X } from 'lucide-react';
+import { Upload, X } from 'lucide-react';
 
 /** Input foto opsional dengan pratinjau. */
 export default function FotoInput({ file, onChange, label = 'Unggah foto' }) {
@@ -14,9 +14,8 @@ export default function FotoInput({ file, onChange, label = 'Unggah foto' }) {
         </div>
       ) : (
         <button type="button" className="foto-drop" onClick={() => ref.current?.click()}>
-          <ImagePlus size={22} />
+          <Upload size={20} />
           <span>{label}</span>
-          <small>JPG/PNG, maks. 5 MB</small>
         </button>
       )}
     </div>

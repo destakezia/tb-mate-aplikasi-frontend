@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Volume2, Camera, CameraOff, Mic, MicOff, PhoneOff, Siren } from 'lucide-react';
+import { ArrowLeft, UserPlus, UserRound, Volume2, Video, VideoOff, Mic, MicOff, PhoneOff, Siren } from 'lucide-react';
 import { kader } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import Modal from '../../components/Modal.jsx';
-import { inisial } from '../../utils/tanggal.js';
 import '../../styles/kader.css';
 
 /**
- * Layar panggilan video ke pasien.
+ * Layar panggilan ke pasien.
  * Catatan backend: panggilan sungguhan butuh layanan WebRTC / pihak ketiga (mis. Jitsi, Agora).
- * Untuk sekarang tombol "Hubungi" juga bisa diarahkan ke WhatsApp memakai nomor `telepon` pasien.
  */
 export default function Panggilan() {
   const { id } = useParams();
@@ -32,16 +30,18 @@ export default function Panggilan() {
 
   return (
     <div className="call">
-      <div className="call-bg" />
-      <div className="call-self">{cam ? <span>Kamu</span> : <CameraOff size={18} />}</div>
+      <div className="call-top">
+        <button aria-label="Kembali" onClick={() => setSelesai(true)}><ArrowLeft size={20} /></button>
+        <button aria-label="Tambah peserta"><UserPlus size={20} /></button>
+      </div>
       <div className="call-info">
-        <div className="call-avatar">{inisial(p?.nama)}</div>
         <h1>{p?.nama || '…'}</h1>
         <span>{mmss}</span>
       </div>
+      <div className="call-avatar"><UserRound size={64} /></div>
       <div className="call-actions">
         <button className={speaker ? 'on' : ''} aria-label="Speaker" onClick={() => setSpeaker(!speaker)}><Volume2 size={20} /></button>
-        <button className={cam ? 'on' : ''} aria-label="Kamera" onClick={() => setCam(!cam)}>{cam ? <Camera size={20} /> : <CameraOff size={20} />}</button>
+        <button className={cam ? 'on' : ''} aria-label="Kamera" onClick={() => setCam(!cam)}>{cam ? <Video size={20} /> : <VideoOff size={20} />}</button>
         <button className={mic ? 'on' : ''} aria-label="Mikrofon" onClick={() => setMic(!mic)}>{mic ? <Mic size={20} /> : <MicOff size={20} />}</button>
         <button className="end" aria-label="Akhiri panggilan" onClick={() => setSelesai(true)}><PhoneOff size={20} /></button>
       </div>
@@ -49,7 +49,7 @@ export default function Panggilan() {
       <Modal
         open={selesai}
         tone="red"
-        icon={<span className="siren"><Siren size={28} /></span>}
+        icon={<Siren size={40} color="var(--red)" />}
         title="Lapor Follow-Up"
         actions={
           <>
@@ -58,7 +58,7 @@ export default function Panggilan() {
           </>
         }
       >
-        <p>Catat hasil follow-up kamu terhadap pasien agar tenaga kesehatan dapat memantau kondisinya.</p>
+        <p>Catat hasil follow-up kamu terhadap pasien, pastikan setiap detail yang diceritakan oleh pasien terdokumentasi</p>
       </Modal>
     </div>
   );

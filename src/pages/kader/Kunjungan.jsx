@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Plus, MapPin, Clock, Pencil, ClipboardCheck, Navigation, Bike, Footprints, CheckCircle2,
-  Mic, FileText, ArrowLeft, Image as ImageIcon, ChevronRight, Square,
+  Mic, FileText, ArrowLeft, Image as ImageIcon, ChevronRight, Square, CircleCheck, CalendarDays,
 } from 'lucide-react';
 import { kader } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import TopBar from '../../components/TopBar.jsx';
 import Modal from '../../components/Modal.jsx';
 import Kalender from '../../components/Kalender.jsx';
-import Ornament from '../../components/Ornament.jsx';
 import DayPicker from '../../components/kader/DayPicker.jsx';
 import FotoInput from '../../components/kader/FotoInput.jsx';
 import { StatusBadge } from '../../components/kader/Badges.jsx';
@@ -48,7 +47,7 @@ export function KunjunganList() {
             <h2 className="card-title">Kalender Kunjungan</h2>
             <Kalender bulan="Agustus" tahun={2026} status={status} legend={[['Selesai', '#9aa5a4'], ['Terjadwal', 'var(--primary)'], ['Hari ini', 'var(--yellow)']]} />
             <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={() => navigate('/kader/kunjungan/baru')}>
-              <Plus size={16} /> Tambah kunjungan baru
+              Tambah kunjungan baru
             </button>
           </div>
         )}
@@ -58,43 +57,41 @@ export function KunjunganList() {
 
         {Object.entries(groups).map(([tgl, items]) => (
           <div key={tgl} className="stack">
-            <div className="group-date">{formatPanjang(tgl)}</div>
+            <div className="group-date"><span><CalendarDays size={12} /> {formatPanjang(tgl)}</span></div>
             {items.map((k) => tab === 'terjadwal' ? (
               <div key={k.id} className="card visit-card">
                 <div className="row-between" style={{ alignItems: 'flex-start' }}>
-                  <div className="row-gap">
-                    <span className={`avatar av-${k.prioritas}`}>{inisial(k.nama)}</span>
-                    <div>
-                      <b className="small">{k.nama}</b>
-                      <div className="xs muted row-gap"><MapPin size={11} /> {k.alamat}</div>
-                      <div className="xs muted row-gap"><Clock size={11} /> {k.jam} WIB</div>
-                    </div>
+                  <div>
+                    <b className="small">{k.nama}</b>
+                    <div className="xs muted row-gap" style={{ gap: 8 }}><span className="row-gap" style={{ gap: 3 }}><MapPin size={11} /> {k.alamat}</span><span className="row-gap" style={{ gap: 3 }}><Clock size={11} /> {k.jam} WIB</span></div>
                   </div>
                   <StatusBadge status={k.prioritas} />
                 </div>
                 <button className="map-btn" onClick={() => navigate(`/kader/kunjungan/${k.id}/navigasi`)} aria-label="Buka navigasi">
                   <MiniMap />
-                  <span><Navigation size={12} /> Navigasi • {k.jarak}</span>
                 </button>
                 <div className="grid2">
-                  <button className="btn btn-outline btn-sm" onClick={() => navigate(`/kader/kunjungan/${k.id}/edit`)}><Pencil size={14} /> Edit jadwal</button>
-                  <button className="btn btn-primary btn-sm" onClick={() => setCatat(k)}><ClipboardCheck size={14} /> Catat kunjungan</button>
+                  <button className="btn btn-outline btn-sm" onClick={() => navigate(`/kader/kunjungan/${k.id}/edit`)}>Edit jadwal</button>
+                  <button className="btn btn-primary btn-sm" onClick={() => setCatat(k)}>Catat kunjungan</button>
                 </div>
               </div>
             ) : (
               <div key={k.id} className="card visit-card">
-                <div className="row-between">
-                  <div className="row-gap">
-                    <span className={`avatar av-${k.prioritas}`}>{inisial(k.nama)}</span>
-                    <div><b className="small">{k.nama}</b><div className="xs muted">{k.jam} WIB • {k.alamat}</div></div>
+                <div className="row-between" style={{ alignItems: "flex-start" }}>
+                  <div>
+                    <b className="small">{k.nama}</b>
+                    <div className="xs muted row-gap" style={{ gap: 8 }}><span className="row-gap" style={{ gap: 3 }}><MapPin size={11} /> {k.alamat}</span><span className="row-gap" style={{ gap: 3 }}><Clock size={11} /> {k.jam} WIB</span></div>
                   </div>
-                  <span className="badge badge-green">Selesai</span>
+                  <StatusBadge status={k.prioritas} />
                 </div>
-                <div className="xs bold" style={{ marginTop: 10 }}>Kendala</div>
-                <div className="chips" style={{ marginTop: 4 }}>{k.hasil?.hambatan.map((h) => <span key={h} className="chip">{h}</span>)}</div>
-                <div className="xs bold" style={{ marginTop: 10 }}>Kondisi Pasien Ditemukan</div>
-                <p className="card-sub">{k.hasil?.kondisi}</p>
-                <button className="link-sm" style={{ marginTop: 8 }} onClick={() => navigate(`/kader/kunjungan/riwayat/${k.id}`)}>Lihat detail <ChevronRight size={14} /></button>
+                <hr className="sep" />
+                <div className="field-label" style={{ marginTop: 0 }}>Hambatan</div>
+                <div className="chips">{k.hasil?.hambatan.map((h) => <span key={h} className="chip chip-teal">{h}</span>)}</div>
+                <div className="field-label">Kondisi Pasien Ditemukan</div>
+                <p className="small" style={{ margin: 0 }}>{k.hasil?.kondisi}</p>
+                <div className="field-label">Foto kondisi fisik</div>
+                {k.hasil?.foto ? <img className="foto-img" src={k.hasil.foto} alt="Foto kunjungan" /> : <div className="foto-ph"><ImageIcon size={18} /></div>}
+                <button className="btn btn-primary btn-sm" style={{ width: "100%" }} onClick={() => navigate(`/kader/kunjungan/riwayat/${k.id}`)}>Lihat detail</button>
               </div>
             ))}
           </div>
@@ -164,6 +161,8 @@ export function KunjunganForm() {
     <>
       <TopBar title={edit ? 'Edit Jadwal Kunjungan' : 'Tambah Jadwal Kunjungan'} back />
       <form className="content" onSubmit={submit} noValidate>
+        <div className="card form-card">
+        <h2 className="card-title" style={{ margin: 0 }}>Jadwal Kunjungan</h2>
         <div className="field">
           <label htmlFor="pasien">Nama Pasien<span className="req">*</span></label>
           <select id="pasien" className="input" value={f.pasienId} onChange={(e) => setF({ ...f, pasienId: e.target.value })}>
@@ -177,19 +176,20 @@ export function KunjunganForm() {
         </div>
         <div className="field">
           <label htmlFor="jam">Jam<span className="req">*</span></label>
-          <input id="jam" type="time" className="input" value={f.jam} onChange={(e) => setF({ ...f, jam: e.target.value })} />
+          <div className="input-wrap"><Clock size={15} className="input-lead" /><input id="jam" type="time" className="input" value={f.jam} onChange={(e) => setF({ ...f, jam: e.target.value })} /></div>
         </div>
         {err && <p className="error-text">{err}</p>}
-        <button className="btn btn-primary">{edit ? 'Perbarui jadwal kunjungan' : 'Tambahkan jadwal kunjungan'}</button>
+        <button className="btn btn-primary">{edit ? "Perbarui jadwal kunjungan" : "Tambahkan jadwal kunjungan"}</button>
+        </div>
       </form>
       <Modal
         open={ok}
         tone="green"
-        icon={<CheckCircle2 size={44} color="var(--primary)" />}
+        icon={<CircleCheck size={48} color="var(--primary)" />}
         title={edit ? 'Edit Berhasil' : 'Hasil Tersimpan'}
-        actions={<button className="btn btn-primary" onClick={() => navigate('/kader/kunjungan')}>Lihat kalender kunjungan</button>}
+        actions={<><button className="btn btn-primary" onClick={() => navigate("/kader/beranda")}>Kembali ke beranda</button><button className="btn btn-outline" onClick={() => navigate("/kader/kunjungan")}>Lihat kalender kunjungan</button></>}
       >
-        <p>{edit ? 'Jadwal kunjungan berhasil diperbarui.' : 'Jadwal kunjungan berhasil ditambahkan ke kalender kunjungan.'}</p>
+        <p>{edit ? "Jadwal kunjungan berhasil diperbarui, pastikan kunjungan tidak terlewat" : 'Jadwal kunjungan berhasil ditambahkan ke kalender kunjungan.'}</p>
       </Modal>
     </>
   );
@@ -206,21 +206,22 @@ export function KunjunganNavigasi() {
 
   return (
     <div className="nav-screen">
-      <button className="nav-back" aria-label="Kembali" onClick={() => navigate(-1)}><ArrowLeft size={20} /></button>
       <MiniMap route height="100%" />
+      <div className="nav-top">
+        <div><i className="pin me" /><span>Lokasi kamu saat ini</span></div>
+        <div><i className="pin to" /><span>{k.alamat}</span></div>
+      </div>
       <div className="nav-panel">
-        <span className="sheet-handle" />
-        <div className="nav-route">
-          <div><i className="pin me" /><div><small>Lokasi kamu saat ini</small><b>Jl. Keputih Tegal Timur, Sukolilo</b></div></div>
-          <div><i className="pin to" /><div><small>Kunjungan ke {k.nama}</small><b>{k.alamat}</b></div></div>
-        </div>
+        <b>Kunjungan ke {k.nama}</b>
+        <div className="xs muted row-gap" style={{ gap: 3 }}><MapPin size={11} /> {k.alamat}</div>
         <div className="grid2">
-          <button className={`mode ${mode === 'motor' ? 'active' : ''}`} onClick={() => setMode('motor')}><Bike size={18} /><b>{k.waktuMotor || '5 Menit'}</b><small>{k.jarak}</small></button>
-          <button className={`mode ${mode === 'jalan' ? 'active' : ''}`} onClick={() => setMode('jalan')}><Footprints size={18} /><b>{k.waktuJalan || '18 Menit'}</b><small>{k.jarak}</small></button>
+          <button className={`mode ${mode === "motor" ? "active" : ""}`} onClick={() => setMode("motor")}><span><Bike size={14} /> Motor</span><b>{k.waktuMotor || "5 Menit"}</b><small>{k.jarak}</small></button>
+          <button className={`mode ${mode === "jalan" ? "active" : ""}`} onClick={() => setMode("jalan")}><span><Footprints size={14} /> Jalan kaki</span><b>{k.waktuJalan || "18 Menit"}</b><small>{k.jarak}</small></button>
         </div>
+        <div className="xs muted row-gap" style={{ gap: 3 }}><Clock size={11} /> Jadwal {k.jam} WIB</div>
         <div className="grid2">
           <button className="btn btn-outline" onClick={() => navigate(-1)}>Kembali</button>
-          <a className="btn btn-primary" href={mapsUrl} target="_blank" rel="noreferrer"><Navigation size={16} /> Mulai Navigasi</a>
+          <a className="btn btn-primary" href={mapsUrl} target="_blank" rel="noreferrer">Mulai Navigasi</a>
         </div>
       </div>
     </div>
@@ -322,7 +323,6 @@ export function KunjunganHasil() {
     <>
       <TopBar title="Formulir Hasil Kunjungan" back />
       <form className="content" onSubmit={submit} noValidate>
-        {cerita && <div className="intro-card"><b>Terisi otomatis dari cerita suara</b><span>Periksa kembali sebelum disimpan.</span></div>}
         <div className="field"><label>Nama Pasien</label><input className="input" disabled value={k.nama} /></div>
         <div className="grid2">
           <div className="field"><label>Tanggal</label><input className="input" disabled value={formatTanggal(k.tanggal)} /></div>
@@ -354,7 +354,7 @@ export function KunjunganHasil() {
       <Modal
         open={ok}
         tone="green"
-        icon={<CheckCircle2 size={44} color="var(--primary)" />}
+        icon={<CircleCheck size={48} color="var(--primary)" />}
         title="Hasil Tersimpan"
         actions={
           <>
@@ -379,31 +379,30 @@ export function KunjunganRiwayatDetail() {
 
   return (
     <>
-      <section className={`detail-hero h-${k.prioritas}`}>
-        <Ornament />
-        <button className="hero-back" aria-label="Kembali" onClick={() => navigate(-1)}><ArrowLeft size={20} /></button>
-        <div className="xs" style={{ opacity: 0.85, position: 'relative' }}>Detail Riwayat Kunjungan</div>
-        <div className="row-gap" style={{ marginTop: 8, position: 'relative' }}>
-          <span className="avatar avatar-lg">{inisial(k.nama)}</span>
-          <div><h1>{k.nama}</h1><div className="xs" style={{ opacity: 0.9 }}>{k.pasienId}</div></div>
+      <section className={`detail-hero compact h-${k.prioritas}`}>
+        <button className="hero-back" onClick={() => navigate(-1)}><ArrowLeft size={16} /> Detail Riwayat Kunjungan</button>
+        <div className="row-gap" style={{ marginTop: 14 }}>
+          <span className="hero-avatar sm">{inisial(k.nama)}</span>
+          <div><h1>{k.nama}</h1><div className="xs">{k.pasienId}</div></div>
         </div>
       </section>
-      <div className="content" style={{ marginTop: -28 }}>
+      <div className="content">
         <div className="card">
           <h2 className="card-title">Waktu & Lokasi Kunjungan</h2>
-          <div className="info-row"><span className="icon-box"><Clock size={16} /></span><div><b>{formatPanjang(k.tanggal)}</b><small>Pukul {k.jam} WIB</small></div></div>
-          <div className="info-row"><span className="icon-box"><MapPin size={16} /></span><div><b>{k.alamat}</b><small>{k.jarak} dari lokasi kader</small></div></div>
+          <div className="kv"><span>Lokasi Kunjungan</span><b>{k.alamat}</b></div>
+          <div className="kv"><span>Tanggal Kunjungan</span><b>{formatPanjang(k.tanggal)}</b></div>
+          <div className="kv"><span>Waktu</span><b>{k.jam} WIB</b></div>
         </div>
         <div className="card">
           <h2 className="card-title">Detail Info Kunjungan</h2>
-          <div className="xs bold">Kondisi Pasien Ditemukan</div>
-          <p className="card-sub" style={{ marginBottom: 10 }}>{h.kondisi || '—'}</p>
-          <div className="xs bold">Hambatan</div>
-          <div className="chips" style={{ margin: '4px 0 10px' }}>{h.hambatan?.map((x) => <span key={x} className="chip">{x}</span>)}</div>
-          <div className="xs bold">Rekomendasi Tindak Lanjut</div>
-          <p className="card-sub" style={{ marginBottom: 10 }}>{h.rekomendasi || '—'}</p>
-          <div className="xs bold">Foto Dokumentasi</div>
-          {h.foto ? <img className="foto-img" src={h.foto} alt="Foto dokumentasi kunjungan" /> : <div className="foto-ph"><ImageIcon size={18} /> Tidak ada foto</div>}
+          <div className="field-label" style={{ marginTop: 0 }}>Kondisi Pasien Ditemukan</div>
+          <p className="small" style={{ margin: 0 }}>{h.kondisi || '—'}</p>
+          <div className="field-label">Hambatan yang Ditemukan</div>
+          <div className="chips">{h.hambatan?.map((x) => <span key={x} className="chip chip-teal">{x}</span>)}</div>
+          <div className="field-label">Rekomendasi Tindak Lanjut</div>
+          <p className="small" style={{ margin: 0 }}>{h.rekomendasi || '—'}</p>
+          <div className="field-label">Foto kondisi fisik</div>
+          {h.foto ? <img className="foto-img" src={h.foto} alt="Foto dokumentasi kunjungan" /> : <div className="foto-ph"><ImageIcon size={18} /></div>}
         </div>
       </div>
     </>

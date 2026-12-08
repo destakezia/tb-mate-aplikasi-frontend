@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { Home, Pill, HeartPulse, HandHeart, User, Users, ClipboardList, MapPinned } from 'lucide-react';
+import { Home, Pill, HeartPulse, HandHeart, User, ClipboardPlus, Stethoscope, MapPinHouse } from 'lucide-react';
 
 export const NAV_PASIEN = [
   { to: '/pasien/beranda', label: 'Beranda', Icon: Home },
@@ -11,9 +11,9 @@ export const NAV_PASIEN = [
 
 export const NAV_KADER = [
   { to: '/kader/beranda', label: 'Beranda', Icon: Home },
-  { to: '/kader/pasien', label: 'Pasien', Icon: Users },
-  { to: '/kader/follow-up', label: 'Follow-up', Icon: ClipboardList },
-  { to: '/kader/kunjungan', label: 'Kunjungan', Icon: MapPinned },
+  { to: '/kader/pasien', label: 'Pasien', Icon: ClipboardPlus },
+  { to: '/kader/follow-up', label: 'Follow-up', Icon: Stethoscope },
+  { to: '/kader/kunjungan', label: 'Kunjungan', Icon: MapPinHouse },
   { to: '/kader/profil', label: 'Profil', Icon: User },
 ];
 

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Search, Clock, Image as ImageIcon, History } from 'lucide-react';
+import { CircleCheck, Search, Clock, CalendarDays, Image as ImageIcon } from 'lucide-react';
 import { kader } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import TopBar from '../../components/TopBar.jsx';
 import Modal from '../../components/Modal.jsx';
 import DayPicker from '../../components/kader/DayPicker.jsx';
 import FotoInput from '../../components/kader/FotoInput.jsx';
-import { HARI_INI, formatTanggal } from '../../utils/tanggal.js';
+import { HARI_INI, formatTanggal, inisial } from '../../utils/tanggal.js';
 
 /** Form "Lapor Hasil Follow-Up". ?pasien=ID untuk mengisi pasien otomatis. */
 export function FollowUpForm() {
@@ -32,12 +32,11 @@ export function FollowUpForm() {
 
   return (
     <>
-      <TopBar title="Lapor Hasil Follow-Up" />
+      <TopBar title="Follow-Up" />
       <form className="content" onSubmit={submit} noValidate>
-        <div className="intro-card">
-          <b>Catat hasil follow-up</b>
-          <span>Setiap catatan akan diteruskan ke tenaga kesehatan di faskes.</span>
-        </div>
+        <div className="card form-card">
+        <h2 className="card-title" style={{ margin: 0 }}>Lapor Hasil Follow-Up</h2>
+        <p className="card-sub">Catat laporan follow-up kamu disini untuk mendokumentasikan keadaan pasien setelah follow-up</p>
         <div className="field">
           <label htmlFor="pasien">Nama Pasien<span className="req">*</span></label>
           <select id="pasien" className="input" value={f.pasienId} onChange={(e) => setF({ ...f, pasienId: e.target.value })}>
@@ -61,26 +60,27 @@ export function FollowUpForm() {
         </div>
         <div className="field">
           <label htmlFor="jam">Waktu Follow-Up</label>
-          <input id="jam" type="time" className="input" value={f.jam} onChange={(e) => setF({ ...f, jam: e.target.value })} />
+          <div className="input-wrap"><Clock size={15} className="input-lead" /><input id="jam" type="time" className="input" value={f.jam} onChange={(e) => setF({ ...f, jam: e.target.value })} /></div>
         </div>
         <div className="field">
           <label htmlFor="catatan">Catatan Follow-Up<span className="req">*</span></label>
-          <textarea id="catatan" className="textarea" placeholder="Tuliskan hasil follow-up dengan pasien" value={f.catatan} onChange={(e) => setF({ ...f, catatan: e.target.value })} />
+          <textarea id="catatan" className="textarea" placeholder="Tambahkan catatan kondisi pasien disini" value={f.catatan} onChange={(e) => setF({ ...f, catatan: e.target.value })} />
         </div>
         <div className="field">
           <label>Foto Kondisi Fisik (Opsional)</label>
-          <FotoInput file={f.foto} onChange={(foto) => setF({ ...f, foto })} />
+          <FotoInput file={f.foto} onChange={(foto) => setF({ ...f, foto })} label="Unggah foto kondisi fisik" />
         </div>
         {err && <p className="error-text">{err}</p>}
         <button className="btn btn-primary" disabled={saving}>{saving ? 'Menyimpan…' : 'Catat hasil follow-up'}</button>
         <button type="button" className="btn btn-outline" onClick={() => navigate('/kader/follow-up/riwayat')}>
-          <History size={16} /> Lihat riwayat laporan follow-up
+          Lihat riwayat laporan follow-up
         </button>
+        </div>
       </form>
       <Modal
         open={ok}
         tone="green"
-        icon={<CheckCircle2 size={44} color="var(--primary)" />}
+        icon={<CircleCheck size={48} color="var(--primary)" />}
         title="Hasil Tersimpan"
         actions={
           <>
@@ -89,7 +89,7 @@ export function FollowUpForm() {
           </>
         }
       >
-        <p>Laporan follow-up berhasil disimpan dan dikirim ke tenaga kesehatan.</p>
+        <p>Laporan follow-up yang kamu buat berhasil tersimpan</p>
       </Modal>
     </>
   );
@@ -101,7 +101,7 @@ export function FollowUpRiwayat() {
 
   return (
     <>
-      <TopBar title="Riwayat Follow-Up" back />
+      <TopBar title="Riwayat Laporan Follow-Up" back />
       <div className="content">
         <div className="search">
           <Search size={16} />
@@ -111,13 +111,17 @@ export function FollowUpRiwayat() {
           <div className="stack">
             {data.map((f) => (
               <div key={f.id} className="card">
-                <div className="row-between">
-                  <b className="small">{f.nama}</b>
-                  <span className="xs muted row-gap"><Clock size={12} /> {f.jam}</span>
+                <div className="row-gap" style={{ alignItems: "flex-start" }}>
+                  <span className="avatar">{inisial(f.nama)}</span>
+                  <div><b className="small">{f.nama}</b><div className="xs muted">{f.pasienId}</div></div>
                 </div>
-                <div className="xs muted">{f.tanggal}</div>
-                <p className="card-sub" style={{ marginTop: 8 }}>{f.catatan}</p>
-                {f.foto ? <img className="foto-img" src={f.foto} alt="Foto kondisi pasien" /> : <div className="foto-ph"><ImageIcon size={18} /> Tidak ada foto</div>}
+                <hr className="sep" />
+                <div className="field-label" style={{ marginTop: 0 }}>Waktu Follow-Up</div>
+                <div className="row-gap small"><CalendarDays size={14} /> {f.tanggal} | {f.jam}</div>
+                <div className="field-label">Catatan Follow-Up</div>
+                <p className="small" style={{ margin: 0 }}>{f.catatan}</p>
+                <div className="field-label">Foto kondisi fisik</div>
+                {f.foto ? <img className="foto-img" src={f.foto} alt="Foto kondisi pasien" /> : <div className="foto-ph"><ImageIcon size={18} /></div>}
               </div>
             ))}
           </div>

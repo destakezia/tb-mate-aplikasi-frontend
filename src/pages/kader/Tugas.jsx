@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Clock, MapPin, CheckCircle2, FileText } from 'lucide-react';
+import { Clock, MapPin, CheckCircle2, CircleCheck, FileText } from 'lucide-react';
 import { kader } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import TopBar from '../../components/TopBar.jsx';
@@ -40,7 +40,7 @@ export function TugasDetail() {
       <Modal
         open={done}
         tone="green"
-        icon={<CheckCircle2 size={44} color="var(--primary)" />}
+        icon={<CircleCheck size={48} color="var(--primary)" />}
         title="Tugas Selesai!"
         actions={<button className="btn btn-primary" onClick={() => navigate('/kader/beranda')}>Kembali ke beranda</button>}
       >
@@ -85,17 +85,13 @@ export function TugasBaru() {
           <label htmlFor="lokasi">Lokasi (Opsional)</label>
           <input id="lokasi" className="input" placeholder="Contoh: Puskesmas Sukolilo" value={f.lokasi} onChange={set('lokasi')} />
         </div>
-        <div className="field">
-          <label htmlFor="desk">Deskripsi (Opsional)</label>
-          <textarea id="desk" className="textarea" placeholder="Tulis detail tugas" value={f.deskripsi} onChange={set('deskripsi')} />
-        </div>
         {err && <p className="error-text">{err}</p>}
         <button className="btn btn-primary" disabled={saving}>{saving ? 'Menyimpan…' : 'Buat tugas'}</button>
       </form>
       <Modal
         open={ok}
         tone="green"
-        icon={<CheckCircle2 size={44} color="var(--primary)" />}
+        icon={<CircleCheck size={48} color="var(--primary)" />}
         title="Tugas Dibuat"
         actions={<button className="btn btn-primary" onClick={() => navigate('/kader/beranda')}>Kembali ke beranda</button>}
       >

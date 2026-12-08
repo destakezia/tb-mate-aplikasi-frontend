@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Phone, ChevronRight } from 'lucide-react';
+import { Search, Phone, ChevronRight, Activity, CalendarCheck } from 'lucide-react';
 import { kader } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import TopBar from '../../components/TopBar.jsx';
@@ -23,18 +23,18 @@ export default function PasienList() {
 
   return (
     <>
-      <TopBar title="Pasien Dampingan" />
+      <TopBar title="Pasien" />
       <div className="content">
         <div className="search">
           <Search size={16} />
           <input placeholder="Cari nama pasien..." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari nama pasien" />
         </div>
-        <div className="chips scroll-x">
+        <div className="pills scroll-x">
           {FILTER.map(([id, label]) => {
             const n = id === 'semua' ? all.length : all.filter((p) => p.status === id).length;
             return (
-              <button key={id} className={`chip ${f === id ? 'active' : ''}`} onClick={() => setF(id)}>
-                {label} {n ? <b className="count">{n}</b> : null}
+              <button key={id} className={f === id ? 'active' : ''} onClick={() => setF(id)}>
+                {label} <span className="count">{n}</span>
               </button>
             );
           })}
@@ -51,31 +51,36 @@ export function PasienCard({ p }) {
   const navigate = useNavigate();
   const persen = Math.round((p.hariKe / p.totalHari) * 100);
   return (
-    <div className={`card pasien-card s-${p.status}`} onClick={() => navigate(`/kader/pasien/${p.id}`)} role="button" tabIndex={0}>
+    <div className="card pasien-card" onClick={() => navigate(`/kader/pasien/${p.id}`)} role="button" tabIndex={0}>
       <div className="row-between" style={{ alignItems: 'flex-start' }}>
-        <div className="row-gap">
-          <span className={`avatar av-${p.status}`}>{inisial(p.nama)}</span>
+        <div className="row-gap" style={{ alignItems: 'flex-start' }}>
+          <span className="avatar">{inisial(p.nama)}</span>
           <div>
             <div className="bold small">{p.nama}</div>
-            <div className="xs muted">{p.id} | {p.usia}th | {p.gender}</div>
+            <div className="xs muted">{p.id} | {p.usia} th | {p.gender}</div>
           </div>
         </div>
         <StatusBadge status={p.status} />
       </div>
-      <div className="row-between xs" style={{ marginTop: 12 }}>
-        <span className="text-2">{p.fase} <b>{p.hariKe}/{p.totalHari} hari</b></span>
-        <span className="bold text-primary">{persen}% Selesai</span>
-      </div>
-      <div className={`bar bar-${p.status}`}><div style={{ width: `${persen}%` }} /></div>
-      <div className="row-between xs muted">
-        <span>Mulai {p.mulai}</span>
-        <span><b className="text-2">{p.kepatuhan}%</b> kepatuhan</span>
+      <div className="pasien-prog">
+        <div className="row-between xs">
+          <b>{p.fase}</b>
+          <span><b className="text-primary">{p.hariKe}</b>/{p.totalHari} hari</span>
+        </div>
+        <div className="bar"><div style={{ width: `${persen}%` }} /></div>
+        <div className="row-between xs muted">
+          <span>Mulai Pengobatan</span>
+          <span>{persen}% Selesai</span>
+        </div>
       </div>
       <div className="row-between pasien-foot">
-        <span className={`xs ${p.konfirmasiTerakhir === 'Hari ini' ? 'text-primary' : 'text-red'}`}>Konfirmasi {p.konfirmasiTerakhir.toLowerCase()}</span>
-        <div className="row-gap">
-          <button className="round-btn" aria-label={`Telepon ${p.nama}`} onClick={(e) => { e.stopPropagation(); navigate(`/kader/panggilan/${p.id}`); }}><Phone size={14} /></button>
-          <button className="round-btn solid" aria-label="Lihat detail"><ChevronRight size={14} /></button>
+        <div className="row-gap xs text-2">
+          <span className="row-gap" style={{ gap: 3 }}><Activity size={12} /> {p.kepatuhan}% kepatuhan</span>
+          <span className="row-gap" style={{ gap: 3 }}><CalendarCheck size={12} /> Konfirmasi {p.konfirmasiTerakhir.toLowerCase()}</span>
+        </div>
+        <div className="row-gap" style={{ gap: 6 }}>
+          <button className="round-btn" aria-label={`Telepon ${p.nama}`} onClick={(e) => { e.stopPropagation(); navigate(`/kader/panggilan/${p.id}`); }}><Phone size={12} /></button>
+          <button className="round-btn" aria-label="Lihat detail"><ChevronRight size={14} /></button>
         </div>
       </div>
     </div>
