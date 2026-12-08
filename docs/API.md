@@ -26,6 +26,7 @@ Contoh isi data lengkap ada di [`src/data/mockData.js`](../src/data/mockData.js)
 | POST | `/auth/login` | Masuk | Masuk |
 | PUT | `/auth/role` | Simpan peran (pasien/kader) | Pilih Peran |
 | GET | `/auth/me` | Data user login | — |
+| POST | `/auth/login` + `portal: "nakes"` | Masuk akun institusi | Dashboard: Masuk |
 | GET | `/pasien/beranda` | Reminder, progres, jadwal hari ini | Beranda |
 | POST | `/pasien/kondisi-harian` | Kirim kondisi hari ini | Beranda |
 | GET | `/pasien/notifikasi` | Daftar notifikasi | Notifikasi |
@@ -62,8 +63,28 @@ Contoh isi data lengkap ada di [`src/data/mockData.js`](../src/data/mockData.js)
 ```json
 // request
 { "email": "alyaputri@gmail.com", "password": "rahasia123" }
-// response: sama seperti register. Isi `role` jika user sudah pernah memilih peran.
+// response
+{ "token": "eyJhbGciOi...", "user": { "id": "TB-2024-0042", "nama": "Alya Putri", "email": "alyaputri@gmail.com", "role": "pasien" } }
 ```
+
+#### Klasifikasi peran dari email
+
+Frontend **tidak** menebak peran sendiri. Peran diambil dari `user.role` di response login, lalu user diarahkan:
+
+| `role` | Diarahkan ke | Keterangan |
+| --- | --- | --- |
+| `"pasien"` | `/pasien/beranda` | Aplikasi pasien |
+| `"kader"` | `/kader/beranda` | Aplikasi kader/PMO |
+| `"nakes"` | `/nakes/pilih-akses` lalu `/nakes/dashboard` | Dashboard web faskes |
+| `null` | `/pilih-peran` | Akun baru, belum memilih peran |
+
+Jadi backend cukup menyimpan kolom `role` di tabel user. Akun `nakes` **dibuat oleh admin faskes** (tidak bisa dipilih sendiri di halaman Pilih Peran).
+
+Saat login dari halaman dashboard, frontend mengirim `"portal": "nakes"`. Jika akun bukan `nakes`, balas status `403` dengan `{ "message": "Akun ini bukan akun tenaga kesehatan." }`.
+
+Akun demo yang dipakai mode mock (sandi `tbmate123`): `alyaputri@gmail.com` (pasien), `rararahayu@gmail.com` (kader), `ratnaindah@gmail.com` (nakes). Sebaiknya backend memakai akun seed yang sama supaya mudah dites.
+
+Pesan error yang diharapkan: `401` "Kata sandi salah.", `404` "Email belum terdaftar. Silakan daftar terlebih dahulu.", `409` (register) "Email sudah terdaftar. Silakan masuk."
 
 **PUT `/auth/role`**
 ```json
@@ -212,8 +233,187 @@ Response: satu objek laporan (format sama seperti di atas).
 
 ---
 
-## Belum ada di frontend (catatan untuk nanti)
+## Kader / PMO
 
-- Endpoint peran **Kader/PMO** (daftar pasien dampingan, follow-up, kunjungan) akan ditambahkan saat halaman Kader dibuat.
-- **Login Google** (butuh Google OAuth client ID dari backend).
-- **Push notification / alarm** sungguhan (butuh service worker atau dibungkus aplikasi native).
+Data contoh lengkap: [`src/data/mockKader.js`](../src/data/mockKader.js). Semua endpoint butuh token user ber-role `kader`, dan hanya mengembalikan pasien **dampingan kader tersebut**.
+
+| Method | Endpoint | Fungsi | Halaman |
+| --- | --- | --- | --- |
+| GET | `/kader/beranda` | Profil singkat, tugas hari ini, 2 inbox teratas, ringkasan pasien | Beranda |
+| GET | `/kader/inbox` | Semua pesan urgensi | Inbox Urgensi |
+| GET | `/kader/tugas/:id` | Detail tugas | Detail Tugas |
+| POST | `/kader/tugas` | Buat tugas `{ judul, jam: "HH:mm", lokasi?, deskripsi? }` | Buat Tugas |
+| PATCH | `/kader/tugas/:id` | Tandai selesai `{ selesai: true }` | Beranda, Detail Tugas |
+| GET | `/kader/pasien` | Daftar pasien dampingan | Pasien |
+| GET | `/kader/pasien/:id` | Detail + kalender + riwayat minum + keluhan + jadwal faskes + follow-up | Detail Pasien |
+| GET | `/kader/follow-up?q=` | Riwayat follow-up | Riwayat Follow-Up |
+| POST | `/kader/follow-up` | Lapor follow-up (multipart) | Lapor Follow-Up |
+| GET | `/kader/kunjungan` | Semua kunjungan (terjadwal + selesai) | Kunjungan |
+| GET | `/kader/kunjungan/:id` | Detail kunjungan | Navigasi, Detail Riwayat |
+| POST | `/kader/kunjungan` | Tambah jadwal `{ pasienId, tanggal: "YYYY-MM-DD", jam: "HH:mm" }` | Tambah Jadwal |
+| PUT | `/kader/kunjungan/:id` | Ubah jadwal (body sama) | Edit Jadwal |
+| POST | `/kader/kunjungan/:id/hasil` | Catat hasil kunjungan (multipart) | Formulir Hasil Kunjungan |
+| GET | `/master/hambatan-kunjungan` | Pilihan hambatan (array string) | Formulir Hasil Kunjungan |
+| GET | `/kader/profil` | Profil + performa | Profil |
+
+**GET `/kader/beranda`**
+```json
+{
+  "profil": { "nama": "Rara Rahayu", "instansi": "RS Universitas Airlangga" },
+  "tugas": [ { "id": 1, "jam": "08.00", "judul": "Kunjungan rumah Alya Putri", "lokasi": "Jl. Kaputih IIIC, NO 1", "deskripsi": "…", "selesai": true } ],
+  "inbox": [ { "id": 1, "pasienId": "TB-2024-0042", "nama": "Alya Putri", "jam": "07:00", "tingkat": "darurat", "judul": "Telat minum obat", "isi": "…" } ],
+  "jumlahInboxBaru": 2,
+  "ringkasan": { "total": 5, "normal": 3, "perhatian": 1, "prioritas": 1 }
+}
+```
+`tingkat`: `"darurat" | "sedang" | "ringan"`. Backend yang menentukan tingkat (mis. dari keluhan berat atau dosis terlewat beruntun).
+
+**Objek pasien dampingan** (`GET /kader/pasien`)
+```json
+{
+  "id": "TB-2024-0042", "nama": "Alya Putri", "usia": 22, "gender": "Perempuan",
+  "status": "prioritas", "fase": "Fase Lanjutan", "hariKe": 120, "totalHari": 180,
+  "mulai": "1 Mar 2026", "kepatuhan": 54, "konfirmasiTerakhir": "4 hari lalu",
+  "telepon": "6281234500042", "alamat": "Jl. Pulau Kapuk, Gang I No 20", "faskes": "RS Universitas Airlangga",
+  "statistik": { "totalDiminum": 234, "terlewat": 6, "kepatuhan": 50 }
+}
+```
+`status`: `"prioritas" | "perhatian" | "normal"`. `telepon` format internasional tanpa `+` (dipakai untuk link WhatsApp).
+
+**GET `/kader/pasien/:id`**: objek pasien di atas ditambah:
+```json
+{
+  "kalender": { "bulan": "Agustus", "tahun": 2026, "status": { "1": "diminum", "5": "terlewat", "9": "hari-ini" } },
+  "riwayatMinum": [ { "tanggal": "Kamis, 6 Agustus 2026", "status": "diminum", "keterangan": "Obat diminum pukul 07.12" } ],
+  "keluhan": [ { "id": 1, "tanggal": "7 Agt 2026", "jam": "07.00 WIB", "tingkat": "Berat", "keluhan": ["Batuk berdarah"], "catatan": "…", "foto": null } ],
+  "jadwalFaskes": { "bulan": "Agustus", "tahun": 2026, "tanggalKontrol": 14, "tanggal": "Kamis, 14 Agt 2026", "jam": "Pukul 08:00 – 12:00 WIB", "sisaHari": 5, "lokasi": "RS Universitas Airlangga", "detailLokasi": "Resepsionis, Lantai 1" },
+  "followUp": [ { "id": 1, "tanggal": "10 Agustus 2026", "jam": "08:00 WIB", "catatan": "…", "foto": null } ]
+}
+```
+`riwayatMinum[].status`: `"diminum" | "terlewat" | "menunggu"`.
+
+**POST `/kader/follow-up`** (`multipart/form-data`)
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `pasienId` | string | Wajib |
+| `tanggal` | string | Contoh `9 Agustus 2026` |
+| `jam` | string | `HH:mm` |
+| `catatan` | string | Wajib |
+| `foto` | file (image/*) | Opsional |
+
+**Objek kunjungan** (`GET /kader/kunjungan`)
+```json
+{
+  "id": 1, "pasienId": "TB-2024-0042", "nama": "Alya Putri", "alamat": "Jl. Pulau Kapuk, Gang I No 20",
+  "tanggal": "2026-08-19", "jam": "09:00", "status": "terjadwal", "prioritas": "prioritas",
+  "jarak": "1.4 km", "waktuMotor": "5 Menit", "waktuJalan": "18 Menit",
+  "hasil": null
+}
+```
+Setelah dicatat, `status` menjadi `"selesai"` dan `hasil` berisi `{ "kondisi": "…", "hambatan": ["Lupa minum obat"], "rekomendasi": "…", "foto": "https://…" }`.
+`jarak`/`waktu*` boleh dihitung backend (mis. dari koordinat), atau dikosongkan. Tombol "Mulai Navigasi" membuka Google Maps memakai `alamat`.
+
+**POST `/kader/kunjungan/:id/hasil`** (`multipart/form-data`): `kondisi` (wajib), `hambatan[]` (wajib, boleh lebih dari satu), `rekomendasi`, `foto` (opsional).
+
+> Fitur **Cerita dengan suara** memakai Web Speech API di browser (bahasa `id-ID`) untuk mengubah suara menjadi teks lalu mengisi formulir. Backend tidak perlu endpoint khusus; yang dikirim tetap formulir di atas.
+
+**GET `/kader/profil`**
+```json
+{
+  "nama": "Rara Rahayu", "peran": "Kader/PMO", "instansi": "RS Universitas Airlangga",
+  "telepon": "+62 812-3456-7890", "email": "rararahayu@gmail.com", "wilayah": "Kelurahan Sukolilo, Surabaya",
+  "performa": { "pasienDampingan": 18, "followUpSelesai": 87, "kunjunganBulanIni": 12, "targetKunjungan": 16 }
+}
+```
+
+---
+
+## Tenaga Kesehatan (Dashboard web)
+
+Data contoh lengkap: [`src/data/mockNakes.js`](../src/data/mockNakes.js). Semua endpoint butuh token user ber-role `nakes`, dan data dibatasi ke **faskes milik user tersebut**.
+
+| Method | Endpoint | Fungsi | Halaman |
+| --- | --- | --- | --- |
+| GET | `/nakes/dashboard` | Statistik, telemetri, prioritas, tren, beban kader | Dashboard |
+| GET | `/nakes/intervensi?q=&risiko=` | Daftar pasien butuh intervensi | Intervensi |
+| POST | `/nakes/intervensi/:pasienId/eskalasi` | Eskalasi ke dokter `{ catatan }` | Intervensi |
+| POST | `/nakes/intervensi/:pasienId/reassign` | Pindah kader `{ kaderId }` | Intervensi |
+| GET | `/nakes/pasien?q=&fase=` | Ringkasan + daftar pasien faskes | Manajemen Pasien |
+| POST | `/nakes/pasien` | Tambah pasien | Manajemen Pasien |
+| GET | `/nakes/kader` | Ringkasan + daftar kader | Manajemen Kader |
+| POST | `/nakes/kader` | Tambah kader `{ nama, wilayah, telepon, email }` | Manajemen Kader |
+| GET | `/nakes/laporan?periode=` | Ringkasan, tren, daftar template SITB | Laporan |
+| GET | `/nakes/laporan/:templateId/unduh?periode=` | **File** laporan (xlsx/csv/pdf) | Laporan |
+| POST | `/nakes/sitb/impor` | Impor data dari SITB → `{ ok, jumlah }` | Dashboard |
+| GET | `/nakes/pengaturan` | Info faskes, integrasi, preferensi, audit log | Pengaturan |
+| PUT | `/nakes/pengaturan/faskes` | Simpan info faskes | Pengaturan |
+| PUT | `/nakes/pengaturan/preferensi` | Simpan preferensi (sebagian field) | Pengaturan |
+
+**GET `/nakes/dashboard`**
+```json
+{
+  "ringkasan": { "pasienAktif": 1092, "kepatuhan": 88.4, "kepatuhanDelta": 2.1, "risikoTinggi": 14, "kaderAktif": 48, "intensif": 928, "lanjutan": 164, "ltfu": 42, "kasusSukses": 42 },
+  "telemetri": [ { "id": 1, "tipe": "dosis", "pasien": "Pak Slamet", "isi": "Melewatkan dosis pagi (3 hari berturut-turut)", "waktu": "2 menit lalu" } ],
+  "prioritas": [ "…objek intervensi…" ],
+  "tren": { "bulan": ["Mar","Apr","Mei","Jun","Jul","Agt"], "semua": [84,85,85.5,86,87,88.4], "intensif": [], "lanjutan": [], "ltfu": [12,10,11,9,10,8] },
+  "bebanKader": [ "…objek kader…" ]
+}
+```
+`telemetri[].tipe`: `"dosis" | "efek"`. Idealnya feed ini real-time (WebSocket/SSE); untuk awal cukup di-polling.
+
+**Objek intervensi / pasien faskes**
+```json
+{
+  "id": "TB-RSUA-882", "nama": "Pak Slamet", "usia": 45, "risiko": "tinggi",
+  "masalah": "Lewat 3 Dosis Berturut-turut", "fase": "Fase Intensif",
+  "kader": "Bu Yuli", "wilayah": "Wilayah A", "sumber": "Mobile App & VDOT Sync", "waktu": "2 jam lalu",
+  "kepatuhan": 67
+}
+```
+`risiko`: `"tinggi" | "perhatian" | "normal"`. `kepatuhan` hanya wajib di `/nakes/pasien`. Response `/nakes/pasien` berbentuk `{ "ringkasan": {…}, "data": [ … ] }`.
+
+**POST `/nakes/pasien`**: `{ nama, nik (16 digit), usia, gender, fase, kaderId, telepon, alamat }`.
+
+**Objek kader**
+```json
+{ "id": "K-01", "nama": "Bu Yuli", "status": "Kunjungan Rumah", "wilayah": "Wilayah A", "pasien": 18, "bergabung": "Jan 2024", "sukses": 94, "telepon": "6281200000001" }
+```
+`status`: `"Aktif Online" | "Kunjungan Rumah" | "Istirahat"`. Response `/nakes/kader`: `{ "ringkasan": { "total", "kunjunganHariIni", "rataSukses", "tidakAktif" }, "data": [ … ] }`.
+
+**GET `/nakes/laporan`**: `{ "ringkasan": {…}, "tren": {…}, "template": [ { "id": "tb07", "kode": "TB07", "nama": "Register Pasien TB", "info": "1.092 catatan · Excel (.xlsx)" } ] }`
+
+**GET `/nakes/pengaturan`**
+```json
+{
+  "faskes": { "kode": "3578011001", "nama": "RSUA Surabaya", "alamat": "…", "telepon": "(031) 5501234", "email": "rsua@sby.go.id", "penanggungJawab": "dr. Ratna Indah, Sp.P" },
+  "integrasi": [ { "nama": "Sinkronisasi SITB Nasional", "status": "Terhubung" } ],
+  "preferensi": { "notifikasiPushDarurat": true, "sinkronOtomatis": true, "wajibVdot": false },
+  "auditLog": [ { "waktu": "9 Agt 2026 08:12", "user": "dr. Ratna Indah", "aksi": "Eskalasi medis pasien TB-RSUA-882" } ]
+}
+```
+
+---
+
+## Kebutuhan backend (ringkasan)
+
+**Tabel/data utama yang dibutuhkan:**
+- `users`: id, nama, email (unik), password (hash), `role` (`pasien` | `kader` | `nakes` | null), faskes_id
+- `faskes`: info faskes + preferensi
+- `pasien`: data medis, fase, tanggal mulai, kader pendamping (`kader_id`), faskes
+- `konfirmasi_minum_obat`: per hari per sesi, status + video
+- `laporan_keluhan`: keluhan[], catatan, foto, tingkat
+- `tugas_kader`, `follow_up`, `kunjungan` (+ hasil kunjungan), `inbox_urgensi`
+- `artikel`, `cerita_forum` + balasan
+- `audit_log`
+
+**Logika yang dikerjakan backend:**
+1. Menentukan **peran** user saat login (kolom `role`).
+2. Menghitung **kepatuhan** (%) dan status kalender (`diminum`/`terlewat`).
+3. Menentukan **tingkat keluhan** (Ringan/Sedang/Berat) dan **status pasien** (normal/perhatian/prioritas).
+4. Membuat **inbox urgensi** untuk kader dan **daftar intervensi** untuk faskes (mis. dosis terlewat ≥ 3 hari, keluhan berat).
+5. Membatasi akses: pasien hanya datanya sendiri, kader hanya pasien dampingannya, nakes hanya faskesnya.
+
+**Hal lain:**
+- Upload file (foto, video) memakai `multipart/form-data`. Kembalikan URL file yang bisa dibuka browser.
+- Aktifkan **CORS** untuk `http://localhost:5173`.
+- Belum tersambung (butuh keputusan tim): **Login Google** (OAuth client ID), **push notification/alarm** sungguhan, **panggilan video** (WebRTC atau layanan pihak ketiga; sementara bisa diarahkan ke WhatsApp), **peta sungguhan** (Google Maps/Leaflet dengan koordinat pasien), dan sinkronisasi **SITB**.
