@@ -39,7 +39,6 @@ Selama backend belum tersambung, aplikasi memakai **data contoh (mock)**. **Pera
 | `rararahayu@gmail.com` | `tbmate123` | Kader / PMO | `/kader/beranda` |
 | `ratnaindah@gmail.com` | `tbmate123` | Tenaga Kesehatan | `/nakes/dashboard` |
 
-- Di halaman **Masuk** ada kotak "Akun demo". Klik salah satu email untuk mengisinya otomatis.
 - Dashboard tenaga kesehatan juga punya halaman login sendiri: **`/nakes/masuk`**.
 - Akun baru bisa dibuat di halaman **Daftar**, lalu memilih peran Pasien atau Kader. Akun tenaga kesehatan tidak bisa dibuat sendiri (dibuat admin faskes).
 
@@ -51,7 +50,6 @@ Selama backend belum tersambung, aplikasi memakai **data contoh (mock)**. **Pera
 - Splash, Daftar, Masuk, Pilih Peran
 - **Login dengan klasifikasi peran dari email** → diarahkan otomatis ke halaman sesuai peran
 - Halaman dilindungi sesuai peran (pasien tidak bisa membuka halaman kader, dst.)
-- Ornamen dekoratif (lingkaran, pola titik, gradasi) di header dan halaman auth supaya tidak kaku
 
 ### Pasien TB
 | Menu | Fitur |
@@ -65,7 +63,7 @@ Selama backend belum tersambung, aplikasi memakai **data contoh (mock)**. **Pera
 ### Kader / PMO
 | Menu | Fitur |
 | --- | --- |
-| Beranda | Sapaan, tugas tersisa & butuh tindak lanjut, ringkasan pasien (grafik), checklist tugas hari ini, inbox urgensi |
+| Beranda | Sapaan, tugas tersisa & butuh tindak lanjut, ringkasan pasien, checklist tugas hari ini, inbox urgensi |
 | Tugas | Detail tugas + tandai selesai, buat tugas baru |
 | Inbox Urgensi | Filter Darurat/Sedang/Ringan, tombol hubungi pasien |
 | Panggilan | Layar video call (timer, mic, kamera, speaker) → pop-up **Lapor Follow-Up** |
@@ -102,7 +100,7 @@ Selama backend belum tersambung, aplikasi memakai **data contoh (mock)**. **Pera
 | 9 | Login dengan klasifikasi peran dari email (pasien / kader / tenaga kesehatan) |
 | 10 | Seluruh fitur Kader/PMO |
 | 11 | Dashboard web Tenaga Kesehatan |
-| 12 | Ornamen dekoratif & penyempurnaan tampilan |
+| 12 | Penyesuaian ulang tampilan Kader & Tenaga Kesehatan agar sama dengan Figma |
 
 Detail tiap tahap bisa dilihat di tab **Commits** GitHub.
 
@@ -128,7 +126,7 @@ src/
 │   ├── kader/              # Halaman peran Kader/PMO
 │   └── nakes/              # Halaman dashboard Tenaga Kesehatan
 ├── services/
-│   ├── api.js              # ⭐ SATU-SATUNYA tempat request ke backend
+│   ├── api.js              # SATU-SATUNYA tempat request ke backend
 │   └── useApi.js           # Hook untuk memanggil API dari halaman
 ├── utils/                  # Helper peran & tanggal
 └── styles/                 # CSS global + CSS per fitur
@@ -136,7 +134,7 @@ src/
 
 ---
 
-## Untuk tim Backend 👋
+## Untuk tim Backend
 
 Frontend **sudah siap disambungkan**. Yang perlu dilakukan:
 
