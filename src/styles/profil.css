@@ -1,0 +1,37 @@
+.profile-hero {
+  display: flex; align-items: center; gap: 14px; padding: 24px 16px 28px;
+  background: linear-gradient(180deg, #1b6e68 0%, #23968a 100%); color: #fff;
+}
+.profile-hero .photo {
+  width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6);
+  background: rgba(255,255,255,.2); display: grid; place-items: center; font-size: 24px; font-weight: 700;
+}
+.profile-hero h1 { margin: 0; font-size: 17px; }
+.profile-hero .id { font-size: 11px; opacity: .85; margin: 2px 0 8px; }
+.profile-hero .tags { display: flex; gap: 6px; }
+.profile-hero .tags span { padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,.2); font-size: 10px; }
+
+.menu-list { padding: 0; overflow: hidden; }
+.menu-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px;
+  border: 0; border-bottom: 1px solid var(--border); background: #fff; text-align: left;
+}
+.menu-item:last-child { border-bottom: 0; }
+.menu-item:hover { background: #fafcfc; }
+.menu-item .icon-box { width: 32px; height: 32px; border-radius: 50%; }
+.menu-item b { display: block; font-size: 13px; font-weight: 600; }
+.menu-item span { font-size: 10px; color: var(--muted); }
+.menu-item .chev { margin-left: auto; color: var(--muted); }
+
+.chat { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 16px; padding-bottom: 140px; }
+.bubble { max-width: 80%; padding: 10px 12px; border-radius: 14px; font-size: 12px; line-height: 1.5; }
+.bubble.bot { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.bubble.me { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+.chat-input {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: var(--nav-h); width: 100%; max-width: 430px;
+  display: flex; gap: 8px; padding: 10px 16px; background: #fff; border-top: 1px solid var(--border); z-index: 21;
+}
+@media (min-width: 600px) { .chat-input { position: absolute; left: 0; transform: none; } }
+.chat-input .input { border-radius: 99px; }
+.chat-input button { flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--primary); color: #fff; display: grid; place-items: center; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; }

@@ -22,6 +22,8 @@ import Forum from './pages/pasien/Forum.jsx';
 import CeritaDetail from './pages/pasien/CeritaDetail.jsx';
 import PostingCerita from './pages/pasien/PostingCerita.jsx';
 import PendampingSaya from './pages/pasien/PendampingSaya.jsx';
+import Profil from './pages/pasien/Profil.jsx';
+import Asisten from './pages/pasien/Asisten.jsx';
 
 /** Halaman yang butuh login. `role` = peran yang boleh membuka. */
 function Protected({ role, children }) {
@@ -60,6 +62,8 @@ export default function App() {
             <Route path="dukungan/forum/posting" element={<PostingCerita />} />
             <Route path="dukungan/forum/:id" element={<CeritaDetail />} />
             <Route path="dukungan/pendamping" element={<PendampingSaya />} />
+            <Route path="profil" element={<Profil />} />
+            <Route path="asisten" element={<Asisten />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
