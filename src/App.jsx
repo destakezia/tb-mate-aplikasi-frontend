@@ -15,6 +15,13 @@ import KalenderDetail from './pages/pasien/KalenderDetail.jsx';
 import Kesehatan from './pages/pasien/Kesehatan.jsx';
 import LaporKeluhan from './pages/pasien/LaporKeluhan.jsx';
 import RiwayatLaporan from './pages/pasien/RiwayatLaporan.jsx';
+import Dukungan from './pages/pasien/Dukungan.jsx';
+import Edukasi from './pages/pasien/Edukasi.jsx';
+import Artikel from './pages/pasien/Artikel.jsx';
+import Forum from './pages/pasien/Forum.jsx';
+import CeritaDetail from './pages/pasien/CeritaDetail.jsx';
+import PostingCerita from './pages/pasien/PostingCerita.jsx';
+import PendampingSaya from './pages/pasien/PendampingSaya.jsx';
 
 /** Halaman yang butuh login. `role` = peran yang boleh membuka. */
 function Protected({ role, children }) {
@@ -46,6 +53,13 @@ export default function App() {
             <Route path="kesehatan" element={<Kesehatan />} />
             <Route path="kesehatan/lapor" element={<LaporKeluhan />} />
             <Route path="kesehatan/riwayat" element={<RiwayatLaporan />} />
+            <Route path="dukungan" element={<Dukungan />} />
+            <Route path="dukungan/edukasi" element={<Edukasi />} />
+            <Route path="dukungan/edukasi/:id" element={<Artikel />} />
+            <Route path="dukungan/forum" element={<Forum />} />
+            <Route path="dukungan/forum/posting" element={<PostingCerita />} />
+            <Route path="dukungan/forum/:id" element={<CeritaDetail />} />
+            <Route path="dukungan/pendamping" element={<PendampingSaya />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
