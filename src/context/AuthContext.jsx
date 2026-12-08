@@ -23,6 +23,13 @@ export function AuthProvider({ children }) {
     return u;
   };
 
+  const loginInstitusi = async (payload) => {
+    const { token, user: u } = await auth.loginInstitusi(payload);
+    setToken(token);
+    save(u);
+    return u;
+  };
+
   const register = async (payload) => {
     const { token, user: u } = await auth.register(payload);
     setToken(token);
@@ -38,7 +45,7 @@ export function AuthProvider({ children }) {
   };
 
   const chooseRole = async (role) => {
-    await auth.setRole(role);
+    await auth.setRole(role, user?.email);
     save({ ...user, role });
   };
 
@@ -48,7 +55,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, loginGoogle, chooseRole, logout }}>
+    <AuthContext.Provider value={{ user, login, loginInstitusi, register, loginGoogle, chooseRole, logout }}>
       {children}
     </AuthContext.Provider>
   );

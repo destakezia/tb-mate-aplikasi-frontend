@@ -298,3 +298,30 @@ export const cerita = [
     balasan: [],
   },
 ];
+
+/* =========================================================
+   AKUN DEMO — dipakai untuk klasifikasi peran saat login.
+   Backend nanti menentukan peran dari tabel user (kolom `role`).
+   Kata sandi semua akun demo: tbmate123
+   ========================================================= */
+export const PASSWORD_DEMO = 'tbmate123';
+
+export const akunDemo = [
+  { email: 'alyaputri@gmail.com', role: 'pasien', user: pasien },
+  {
+    email: 'rararahayu@gmail.com',
+    role: 'kader',
+    user: {
+      id: 'KDR-0007', nama: 'Rara Rahayu', email: 'rararahayu@gmail.com', role: 'kader',
+      instansi: 'RS Universitas Airlangga', telepon: '+62 812-3456-7890', wilayah: 'Kelurahan Sukolilo', foto: null,
+    },
+  },
+  {
+    email: 'ratnaindah@gmail.com',
+    role: 'nakes',
+    user: {
+      id: 'NKS-0001', nama: 'dr. Ratna Indah', email: 'ratnaindah@gmail.com', role: 'nakes',
+      jabatan: 'Petugas Monitoring TB', faskes: 'RSUA Surabaya', faskesLengkap: 'RS Universitas Airlangga', foto: null,
+    },
+  },
+];

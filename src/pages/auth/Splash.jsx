@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { homePath } from '../../utils/roles.js';
 import '../../styles/auth.css';
 
 export default function Splash() {
@@ -10,8 +11,8 @@ export default function Splash() {
   useEffect(() => {
     const t = setTimeout(() => {
       if (!user) navigate('/masuk', { replace: true });
-      else if (!user.role) navigate('/pilih-peran', { replace: true });
-      else navigate(user.role === 'kader' ? '/kader' : '/pasien/beranda', { replace: true });
+
+      else navigate(homePath(user.role), { replace: true });
     }, 1500);
     return () => clearTimeout(t);
   }, [navigate, user]);

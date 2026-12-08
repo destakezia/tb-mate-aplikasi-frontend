@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import { homePath } from '../../utils/roles.js';
 import '../../styles/auth.css';
 
 /** Ilustrasi orang (pasien memakai badge plus, kader memakai lanyard) */
@@ -38,7 +39,7 @@ export default function RoleSelect() {
   const submit = async () => {
     setLoading(true);
     await chooseRole(role);
-    navigate(role === 'kader' ? '/kader' : '/pasien/beranda', { replace: true });
+    navigate(homePath(role), { replace: true });
   };
 
   return (
