@@ -12,6 +12,7 @@
  * ============================================================
  */
 import * as mock from '../data/mockData.js';
+import * as mk from '../data/mockKader.js';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || '';
 export const USE_MOCK = !BASE_URL;
@@ -48,22 +49,66 @@ const mockState = {
 };
 
 // ---------------- AUTH ----------------
-export const auth = {
-  login: ({ email, password }) =>
-    USE_MOCK
-      ? delay({ token: 'mock-token', user: { ...mock.pasien, email } })
-      : request('/auth/login', { method: 'POST', body: { email, password } }),
+/*
+ * KLASIFIKASI PERAN (mode mock)
+ * Peran user ditentukan dari EMAIL yang dipakai login:
+ *   alyaputri@gmail.com   -> pasien  (masuk ke /pasien)
+ *   rararahayu@gmail.com  -> kader   (masuk ke /kader)
+ *   ratnaindah@gmail.com  -> nakes   (masuk ke dashboard /nakes)
+ * Akun yang dibuat lewat halaman Daftar disimpan di localStorage
+ * beserta peran yang dipilih di halaman Pilih Peran.
+ * Di backend sungguhan, peran diambil dari kolom `role` tabel user.
+ */
+const AKUN_KEY = 'tbmate_akun_terdaftar';
+const akunTerdaftar = () => JSON.parse(localStorage.getItem(AKUN_KEY) || '[]');
+const simpanAkun = (list) => localStorage.setItem(AKUN_KEY, JSON.stringify(list));
 
-  register: ({ nama, email, password }) =>
+function mockLogin(email, password, { role } = {}) {
+  const e = email.trim().toLowerCase();
+  const demo = mock.akunDemo.find((a) => a.email === e);
+  if (demo) {
+    if (password !== mock.PASSWORD_DEMO) return Promise.reject(new Error('Kata sandi salah. Akun demo memakai sandi: tbmate123'));
+    if (role && demo.role !== role) return Promise.reject(new Error('Akun ini bukan akun tenaga kesehatan.'));
+    return delay({ token: `mock-token-${demo.role}`, user: demo.user });
+  }
+  const akun = akunTerdaftar().find((a) => a.email === e);
+  if (!akun) return Promise.reject(new Error('Email belum terdaftar. Silakan daftar terlebih dahulu.'));
+  if (akun.password !== password) return Promise.reject(new Error('Kata sandi salah.'));
+  if (role && akun.user.role !== role) return Promise.reject(new Error('Akun ini bukan akun tenaga kesehatan.'));
+  return delay({ token: `mock-token-${akun.user.role || 'baru'}`, user: akun.user });
+}
+
+export const auth = {
+  /** Response berisi `user.role` = 'pasien' | 'kader' | 'nakes' | null (belum memilih). */
+  login: ({ email, password }) =>
+    USE_MOCK ? mockLogin(email, password) : request('/auth/login', { method: 'POST', body: { email, password } }),
+
+  /** Login dashboard tenaga kesehatan (hanya role nakes yang boleh). */
+  loginInstitusi: ({ email, password }) =>
     USE_MOCK
-      ? delay({ token: 'mock-token', user: { ...mock.pasien, nama, email, role: null } })
-      : request('/auth/register', { method: 'POST', body: { nama, email, password } }),
+      ? mockLogin(email, password, { role: 'nakes' })
+      : request('/auth/login', { method: 'POST', body: { email, password, portal: 'nakes' } }),
+
+  register: ({ nama, email, password }) => {
+    if (!USE_MOCK) return request('/auth/register', { method: 'POST', body: { nama, email, password } });
+    const e = email.trim().toLowerCase();
+    if (mock.akunDemo.some((a) => a.email === e) || akunTerdaftar().some((a) => a.email === e)) {
+      return Promise.reject(new Error('Email sudah terdaftar. Silakan masuk.'));
+    }
+    const user = { id: `USR-${Date.now().toString().slice(-5)}`, nama, email: e, role: null, foto: null };
+    simpanAkun([...akunTerdaftar(), { email: e, password, user }]);
+    return delay({ token: 'mock-token-baru', user });
+  },
 
   loginGoogle: () =>
     USE_MOCK ? delay({ token: 'mock-token', user: { ...mock.pasien, role: null } }) : Promise.reject(new Error('Login Google belum disambungkan')),
 
-  setRole: (role) =>
-    USE_MOCK ? delay({ role }) : request('/auth/role', { method: 'PUT', body: { role } }),
+  /** role: 'pasien' | 'kader' (nakes didaftarkan oleh admin faskes, bukan dipilih sendiri) */
+  setRole: (role, email) => {
+    if (!USE_MOCK) return request('/auth/role', { method: 'PUT', body: { role } });
+    simpanAkun(akunTerdaftar().map((a) => (a.email === email ? { ...a, user: { ...a.user, role } } : a)));
+    return delay({ role });
+  },
 
   me: () => (USE_MOCK ? delay(mock.pasien) : request('/auth/me')),
 };
@@ -183,4 +228,129 @@ export const dukungan = {
 export const profil = {
   get: () =>
     USE_MOCK ? delay({ ...mock.pasien, statistik: mock.statistikKepatuhan }) : request('/pasien/profil'),
+};
+
+// ================================================================
+//  KADER / PMO
+// ================================================================
+const kaderState = {
+  tugas: [...mk.tugasHariIni],
+  followUp: [...mk.followUp],
+  kunjungan: [...mk.kunjungan],
+};
+
+/** Ubah objek biasa menjadi FormData (untuk upload foto). */
+const toForm = (obj) => {
+  const form = new FormData();
+  Object.entries(obj).forEach(([k, v]) => {
+    if (v === undefined || v === null) return;
+    if (Array.isArray(v)) v.forEach((x) => form.append(`${k}[]`, x));
+    else form.append(k, v);
+  });
+  return form;
+};
+
+const fotoUrl = (f) => (f ? URL.createObjectURL(f) : null);
+
+export const kader = {
+  beranda: () =>
+    USE_MOCK
+      ? delay({
+          profil: mk.profilKader,
+          tugas: kaderState.tugas,
+          inbox: mk.inboxUrgensi.slice(0, 2),
+          jumlahInboxBaru: mk.inboxUrgensi.filter((i) => i.tingkat === 'darurat').length,
+          ringkasan: {
+            total: mk.pasienDampingan.length,
+            normal: mk.pasienDampingan.filter((p) => p.status === 'normal').length,
+            perhatian: mk.pasienDampingan.filter((p) => p.status === 'perhatian').length,
+            prioritas: mk.pasienDampingan.filter((p) => p.status === 'prioritas').length,
+          },
+        })
+      : request('/kader/beranda'),
+
+  inbox: () => (USE_MOCK ? delay(mk.inboxUrgensi) : request('/kader/inbox')),
+
+  // ---- Tugas ----
+  tugasDetail: (id) =>
+    USE_MOCK ? delay(kaderState.tugas.find((t) => String(t.id) === String(id))) : request(`/kader/tugas/${id}`),
+
+  buatTugas: ({ judul, jam, lokasi, deskripsi }) => {
+    if (!USE_MOCK) return request('/kader/tugas', { method: 'POST', body: { judul, jam, lokasi, deskripsi } });
+    const baru = { id: Date.now(), judul, jam: jam.replace(':', '.'), lokasi, deskripsi, selesai: false };
+    kaderState.tugas = [...kaderState.tugas, baru].sort((a, b) => a.jam.localeCompare(b.jam));
+    return delay(baru, 400);
+  },
+
+  setTugasSelesai: (id, selesai = true) => {
+    if (!USE_MOCK) return request(`/kader/tugas/${id}`, { method: 'PATCH', body: { selesai } });
+    kaderState.tugas = kaderState.tugas.map((t) => (String(t.id) === String(id) ? { ...t, selesai } : t));
+    return delay({ ok: true });
+  },
+
+  // ---- Pasien dampingan ----
+  pasien: () => (USE_MOCK ? delay(mk.pasienDampingan) : request('/kader/pasien')),
+
+  pasienDetail: (id) =>
+    USE_MOCK
+      ? delay({
+          ...mk.pasienDampingan.find((p) => p.id === id),
+          kalender: mk.kalenderPasien,
+          riwayatMinum: mk.riwayatMinum,
+          keluhan: mk.keluhanPasien,
+          jadwalFaskes: mk.jadwalFaskesPasien,
+          followUp: kaderState.followUp.filter((f) => f.pasienId === id),
+        })
+      : request(`/kader/pasien/${id}`),
+
+  // ---- Follow-up ----
+  riwayatFollowUp: (q = '') =>
+    USE_MOCK
+      ? delay(kaderState.followUp.filter((f) => f.nama.toLowerCase().includes(q.toLowerCase())))
+      : request(`/kader/follow-up${q ? `?q=${encodeURIComponent(q)}` : ''}`),
+
+  /** data: { pasienId, tanggal, jam, catatan, foto?: File } */
+  kirimFollowUp: (data) => {
+    if (!USE_MOCK) return request('/kader/follow-up', { method: 'POST', body: toForm(data), isForm: true });
+    const p = mk.pasienDampingan.find((x) => x.id === data.pasienId);
+    const baru = { id: Date.now(), nama: p?.nama, ...data, jam: `${data.jam} WIB`, foto: fotoUrl(data.foto) };
+    kaderState.followUp = [baru, ...kaderState.followUp];
+    return delay(baru, 500);
+  },
+
+  // ---- Kunjungan ----
+  kunjungan: () => (USE_MOCK ? delay(kaderState.kunjungan) : request('/kader/kunjungan')),
+
+  kunjunganDetail: (id) =>
+    USE_MOCK ? delay(kaderState.kunjungan.find((k) => String(k.id) === String(id))) : request(`/kader/kunjungan/${id}`),
+
+  /** data: { pasienId, tanggal: 'YYYY-MM-DD', jam: 'HH:mm' } */
+  simpanKunjungan: (data, id) => {
+    if (!USE_MOCK) {
+      return id
+        ? request(`/kader/kunjungan/${id}`, { method: 'PUT', body: data })
+        : request('/kader/kunjungan', { method: 'POST', body: data });
+    }
+    const p = mk.pasienDampingan.find((x) => x.id === data.pasienId);
+    const info = { nama: p.nama, alamat: p.alamat, prioritas: p.status };
+    if (id) {
+      kaderState.kunjungan = kaderState.kunjungan.map((k) => (String(k.id) === String(id) ? { ...k, ...data, ...info } : k));
+    } else {
+      kaderState.kunjungan = [...kaderState.kunjungan, { id: Date.now(), ...data, ...info, status: 'terjadwal', jarak: '1.8 km', waktuMotor: '6 Menit', waktuJalan: '22 Menit' }];
+    }
+    return delay({ ok: true }, 400);
+  },
+
+  /** data: { kondisi, hambatan: string[], rekomendasi, foto?: File } */
+  catatHasilKunjungan: (id, data) => {
+    if (!USE_MOCK) return request(`/kader/kunjungan/${id}/hasil`, { method: 'POST', body: toForm(data), isForm: true });
+    kaderState.kunjungan = kaderState.kunjungan.map((k) =>
+      String(k.id) === String(id) ? { ...k, status: 'selesai', hasil: { ...data, foto: fotoUrl(data.foto) } } : k
+    );
+    return delay({ ok: true }, 500);
+  },
+
+  hambatan: () => (USE_MOCK ? delay(mk.hambatanKunjungan) : request('/master/hambatan-kunjungan')),
+
+  profil: () => (USE_MOCK ? delay(mk.profilKader) : request('/kader/profil')),
 };

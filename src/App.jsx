@@ -6,7 +6,18 @@ import Splash from './pages/auth/Splash.jsx';
 import SignIn from './pages/auth/SignIn.jsx';
 import SignUp from './pages/auth/SignUp.jsx';
 import RoleSelect from './pages/auth/RoleSelect.jsx';
-import KaderComingSoon from './pages/kader/KaderComingSoon.jsx';
+import KaderLayout from './components/KaderLayout.jsx';
+import KaderBeranda from './pages/kader/KaderBeranda.jsx';
+import InboxUrgensi from './pages/kader/InboxUrgensi.jsx';
+import { TugasDetail, TugasBaru } from './pages/kader/Tugas.jsx';
+import Panggilan from './pages/kader/Panggilan.jsx';
+import PasienList from './pages/kader/PasienList.jsx';
+import PasienDetail from './pages/kader/PasienDetail.jsx';
+import { FollowUpForm, FollowUpRiwayat } from './pages/kader/FollowUp.jsx';
+import {
+  KunjunganList, KunjunganForm, KunjunganNavigasi, KunjunganRekam, KunjunganHasil, KunjunganRiwayatDetail,
+} from './pages/kader/Kunjungan.jsx';
+import ProfilKader from './pages/kader/ProfilKader.jsx';
 
 import Beranda from './pages/pasien/Beranda.jsx';
 import Notifikasi from './pages/pasien/Notifikasi.jsx';
@@ -44,7 +55,29 @@ export default function App() {
           <Route path="/daftar" element={<SignUp />} />
           <Route path="/pilih-peran" element={<RoleSelect />} />
 
-          <Route path="/kader/*" element={<Protected role="kader"><KaderComingSoon /></Protected>} />
+          {/* ---------- KADER / PMO ---------- */}
+          <Route path="/kader/panggilan/:id" element={<Protected role="kader"><Panggilan /></Protected>} />
+          <Route path="/kader/kunjungan/:id/navigasi" element={<Protected role="kader"><KunjunganNavigasi /></Protected>} />
+          <Route path="/kader" element={<Protected role="kader"><KaderLayout /></Protected>}>
+            <Route index element={<Navigate to="beranda" replace />} />
+            <Route path="beranda" element={<KaderBeranda />} />
+            <Route path="inbox" element={<InboxUrgensi />} />
+            <Route path="tugas/baru" element={<TugasBaru />} />
+            <Route path="tugas/:id" element={<TugasDetail />} />
+            <Route path="pasien" element={<PasienList />} />
+            <Route path="pasien/:id" element={<PasienDetail />} />
+            <Route path="follow-up" element={<FollowUpForm />} />
+            <Route path="follow-up/riwayat" element={<FollowUpRiwayat />} />
+            <Route path="kunjungan" element={<KunjunganList />} />
+            <Route path="kunjungan/baru" element={<KunjunganForm />} />
+            <Route path="kunjungan/riwayat/:id" element={<KunjunganRiwayatDetail />} />
+            <Route path="kunjungan/:id/edit" element={<KunjunganForm />} />
+            <Route path="kunjungan/:id/rekam" element={<KunjunganRekam />} />
+            <Route path="kunjungan/:id/catat" element={<KunjunganHasil />} />
+            <Route path="profil" element={<ProfilKader />} />
+          </Route>
+
+          {/* ---------- PASIEN ---------- */}
 
           <Route path="/pasien" element={<Protected role="pasien"><PasienLayout /></Protected>}>
             <Route index element={<Navigate to="beranda" replace />} />

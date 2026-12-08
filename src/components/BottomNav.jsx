@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
-import { Home, Pill, HeartPulse, HandHeart, User } from 'lucide-react';
+import { Home, Pill, HeartPulse, HandHeart, User, Users, ClipboardList, MapPinned } from 'lucide-react';
 
-const items = [
+export const NAV_PASIEN = [
   { to: '/pasien/beranda', label: 'Beranda', Icon: Home },
   { to: '/pasien/pengobatan', label: 'Pengobatan', Icon: Pill },
   { to: '/pasien/kesehatan', label: 'Kesehatan', Icon: HeartPulse },
@@ -9,7 +9,15 @@ const items = [
   { to: '/pasien/profil', label: 'Profil', Icon: User },
 ];
 
-export default function BottomNav() {
+export const NAV_KADER = [
+  { to: '/kader/beranda', label: 'Beranda', Icon: Home },
+  { to: '/kader/pasien', label: 'Pasien', Icon: Users },
+  { to: '/kader/follow-up', label: 'Follow-up', Icon: ClipboardList },
+  { to: '/kader/kunjungan', label: 'Kunjungan', Icon: MapPinned },
+  { to: '/kader/profil', label: 'Profil', Icon: User },
+];
+
+export default function BottomNav({ items = NAV_PASIEN }) {
   return (
     <nav className="bottom-nav" aria-label="Navigasi utama">
       {items.map(({ to, label, Icon }) => (

@@ -7,7 +7,14 @@ const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', '
  * Kalender kepatuhan bulanan.
  * status: { [tanggal]: 'diminum' | 'terlewat' | 'hari-ini' }
  */
-export default function Kalender({ bulan, tahun, status = {} }) {
+const LEGEND_DEFAULT = [
+  ['Diminum', 'var(--primary)'],
+  ['Terlewat', 'var(--red)'],
+  ['Hari ini', 'var(--yellow)'],
+];
+
+/** legend: false = sembunyikan, atau array [label, warna] untuk keterangan khusus. onPick(tanggal) opsional. */
+export default function Kalender({ bulan, tahun, status = {}, legend = LEGEND_DEFAULT, onPick }) {
   const m = BULAN.indexOf(bulan);
   const first = new Date(tahun, m, 1).getDay();
   const days = new Date(tahun, m + 1, 0).getDate();
@@ -26,18 +33,18 @@ export default function Kalender({ bulan, tahun, status = {} }) {
           d === null ? (
             <span key={`e${i}`} />
           ) : (
-            <span key={d} className={`cal-day ${status[d] || ''}`}>
+            <span key={d} className={`cal-day ${status[d] || ''}`} onClick={onPick ? () => onPick(d) : undefined}>
               {d}
               {status[d] && <i />}
             </span>
           )
         )}
       </div>
-      <div className="legend">
-        <span><i style={{ background: 'var(--primary)' }} /> Diminum</span>
-        <span><i style={{ background: 'var(--red)' }} /> Terlewat</span>
-        <span><i style={{ background: 'var(--yellow)' }} /> Hari ini</span>
-      </div>
+      {legend && (
+        <div className="legend">
+          {legend.map(([label, c]) => <span key={label}><i style={{ background: c }} /> {label}</span>)}
+        </div>
+      )}
     </div>
   );
 }
