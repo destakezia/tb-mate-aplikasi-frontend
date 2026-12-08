@@ -44,7 +44,7 @@ export default function SignIn() {
           <label htmlFor="password">Kata Sandi<span className="req">*</span></label>
           <PasswordInput id="password" placeholder="Masukkan kata sandi anda" value={password} onChange={(e) => setPassword(e.target.value)} />
         </div>
-        <button type="button" className="forgot">Lupa sandi?</button>
+        <Link to="/lupa-sandi" className="forgot">Lupa sandi?</Link>
         {error && <p className="error-text">{error}</p>}
 
         <button className="btn btn-primary" disabled={loading} style={{ marginTop: 16 }}>

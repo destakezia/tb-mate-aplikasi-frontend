@@ -1,10 +1,36 @@
 .splash {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-  background: linear-gradient(180deg, #23968a 0%, #1b6e68 55%, #174f4b 100%);
-  color: #fff;
+  flex: 1; display: flex; flex-direction: column; align-items: center; padding: 32px 24px 28px;
+  background: var(--primary); color: #fff; cursor: pointer; outline: none;
 }
-.splash .logo { width: 72px; height: 72px; animation: pop .5s ease-out; }
-.splash h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .3px; }
+.splash-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.splash .logo { width: 88px; height: 88px; border-radius: 22px; animation: pop .5s ease-out; }
+.splash h1 { margin: 10px 0 0; font-size: 28px; font-weight: 700; letter-spacing: .3px; animation: naik .5s .15s ease-out both; }
+.splash .tagline { margin: 0; font-size: 13px; opacity: .9; animation: naik .5s .3s ease-out both; }
+.splash-points { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; align-items: center; animation: naik .5s .45s ease-out both; }
+.splash-points li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.14); font-size: 12px; }
+.splash-foot { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.splash-foot small { font-size: 11px; opacity: .8; }
+.splash-load { width: 120px; height: 3px; border-radius: 99px; background: rgba(255,255,255,.25); overflow: hidden; }
+.splash-load i { display: block; height: 100%; width: 100%; background: #fff; transform-origin: left; animation: isi linear forwards; }
+@keyframes naik { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes isi { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .splash .logo, .splash h1, .splash .tagline, .splash-points { animation: none; }
+}
+
+.kenalan { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 24px 28px; background: #fff; }
+.kenalan-skip { align-self: flex-end; border: 0; background: none; color: var(--muted); font-size: 13px; padding: 4px; }
+.kenalan-art { margin: 48px 0 32px; width: 180px; height: 180px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); }
+.kenalan h1 { margin: 0 0 10px; font-size: 20px; color: var(--primary-darker); }
+.kenalan p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-2); max-width: 320px; }
+.kenalan .dots { display: flex; gap: 6px; margin: 28px 0; }
+.kenalan .dots button { width: 8px; height: 8px; border-radius: 99px; border: 0; padding: 0; background: var(--primary-soft-2); transition: width .2s; }
+.kenalan .dots button.on { width: 22px; background: var(--primary); }
+.kenalan-act { margin-top: auto; width: 100%; display: flex; gap: 10px; }
+
+.center-col { align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.center-col .lead { margin: 0 0 8px; }
+.input.otp { letter-spacing: 8px; font-size: 18px; text-align: center; }
 
 .auth { flex: 1; background: #fff; padding: 32px 24px; display: flex; flex-direction: column; }
 .auth h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; }
