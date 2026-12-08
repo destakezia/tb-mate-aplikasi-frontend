@@ -13,6 +13,7 @@
  */
 import * as mock from '../data/mockData.js';
 import * as mk from '../data/mockKader.js';
+import * as mn from '../data/mockNakes.js';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || '';
 export const USE_MOCK = !BASE_URL;
@@ -353,4 +354,118 @@ export const kader = {
   hambatan: () => (USE_MOCK ? delay(mk.hambatanKunjungan) : request('/master/hambatan-kunjungan')),
 
   profil: () => (USE_MOCK ? delay(mk.profilKader) : request('/kader/profil')),
+};
+
+// ================================================================
+//  TENAGA KESEHATAN (dashboard web faskes)
+// ================================================================
+const nakesState = {
+  intervensi: [...mn.intervensi],
+  kader: [...mn.kader],
+  pasien: [...mn.pasien],
+  preferensi: { ...mn.preferensi },
+  faskes: { ...mn.faskes },
+};
+
+const qs = (params) => {
+  const s = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== '' && v !== 'semua')).toString();
+  return s ? `?${s}` : '';
+};
+
+export const nakes = {
+  /** Kartu statistik + feed + tren + beban kader untuk halaman Dashboard. */
+  dashboard: () =>
+    USE_MOCK
+      ? delay({
+          ringkasan: mn.ringkasan,
+          telemetri: mn.telemetri,
+          prioritas: nakesState.intervensi.filter((p) => p.risiko !== 'normal').slice(0, 5),
+          tren: mn.tren,
+          bebanKader: nakesState.kader.slice(0, 4),
+        })
+      : request('/nakes/dashboard'),
+
+  /** risiko: 'semua' | 'tinggi' | 'perhatian' | 'normal' */
+  intervensi: ({ q = '', risiko = 'semua' } = {}) =>
+    USE_MOCK
+      ? delay(nakesState.intervensi.filter((p) => (risiko === 'semua' || p.risiko === risiko) && `${p.nama} ${p.id}`.toLowerCase().includes(q.toLowerCase())))
+      : request(`/nakes/intervensi${qs({ q, risiko })}`),
+
+  /** Eskalasi kasus ke dokter / tim medis. */
+  eskalasi: (pasienId, catatan = '') =>
+    USE_MOCK ? delay({ ok: true }, 400) : request(`/nakes/intervensi/${pasienId}/eskalasi`, { method: 'POST', body: { catatan } }),
+
+  /** Pindahkan pasien ke kader lain. */
+  reassign: (pasienId, kaderId) => {
+    if (!USE_MOCK) return request(`/nakes/intervensi/${pasienId}/reassign`, { method: 'POST', body: { kaderId } });
+    const k = nakesState.kader.find((x) => x.id === kaderId);
+    const upd = (list) => list.map((p) => (p.id === pasienId ? { ...p, kader: k.nama, wilayah: k.wilayah } : p));
+    nakesState.intervensi = upd(nakesState.intervensi);
+    nakesState.pasien = upd(nakesState.pasien);
+    return delay({ ok: true }, 400);
+  },
+
+  /** fase: 'semua' | 'Fase Intensif' | 'Fase Lanjutan' */
+  pasien: ({ q = '', fase = 'semua' } = {}) =>
+    USE_MOCK
+      ? delay({
+          ringkasan: mn.ringkasan,
+          data: nakesState.pasien.filter((p) => (fase === 'semua' || p.fase === fase) && `${p.nama} ${p.id}`.toLowerCase().includes(q.toLowerCase())),
+        })
+      : request(`/nakes/pasien${qs({ q, fase })}`),
+
+  /** data: { nama, nik, usia, gender, fase, kaderId, telepon, alamat } */
+  tambahPasien: (data) => {
+    if (!USE_MOCK) return request('/nakes/pasien', { method: 'POST', body: data });
+    const k = nakesState.kader.find((x) => x.id === data.kaderId) || nakesState.kader[0];
+    const baru = { id: `TB-RSUA-${String(Date.now()).slice(-3)}`, nama: data.nama, usia: Number(data.usia), risiko: 'normal', masalah: 'Pasien baru', fase: data.fase, kader: k.nama, wilayah: k.wilayah, kepatuhan: 100, sumber: 'Input faskes', waktu: 'Baru saja' };
+    nakesState.pasien = [baru, ...nakesState.pasien];
+    return delay(baru, 400);
+  },
+
+  kader: () => (USE_MOCK ? delay({ ringkasan: mn.ringkasanKader, data: nakesState.kader }) : request('/nakes/kader')),
+
+  /** data: { nama, wilayah, telepon, email } */
+  tambahKader: (data) => {
+    if (!USE_MOCK) return request('/nakes/kader', { method: 'POST', body: data });
+    const baru = { id: `K-${Date.now().toString().slice(-3)}`, ...data, status: 'Aktif Online', pasien: 0, bergabung: 'Agt 2026', sukses: 0 };
+    nakesState.kader = [...nakesState.kader, baru];
+    return delay(baru, 400);
+  },
+
+  laporan: (periode) =>
+    USE_MOCK
+      ? delay({ ringkasan: mn.ringkasan, tren: mn.tren, template: mn.templateSitb })
+      : request(`/nakes/laporan${qs({ periode })}`),
+
+  /** Unduh file laporan SITB. Backend mengirim file (blob). */
+  unduhLaporan: async (templateId, periode) => {
+    if (USE_MOCK) {
+      const t = mn.templateSitb.find((x) => x.id === templateId);
+      const csv = `Laporan,${t.kode} - ${t.nama}\nPeriode,${periode}\nFaskes,${mn.faskes.namaLengkap}\n\nData contoh dari mode mock.`;
+      return new Blob([csv], { type: 'text/csv' });
+    }
+    const res = await fetch(`${BASE_URL}/nakes/laporan/${templateId}/unduh${qs({ periode })}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+    if (!res.ok) throw new Error('Gagal mengunduh laporan');
+    return res.blob();
+  },
+
+  imporSitb: () => (USE_MOCK ? delay({ ok: true, jumlah: 12 }, 800) : request('/nakes/sitb/impor', { method: 'POST' })),
+
+  pengaturan: () =>
+    USE_MOCK
+      ? delay({ faskes: nakesState.faskes, integrasi: mn.integrasi, preferensi: nakesState.preferensi, auditLog: mn.auditLog })
+      : request('/nakes/pengaturan'),
+
+  simpanFaskes: (data) => {
+    if (!USE_MOCK) return request('/nakes/pengaturan/faskes', { method: 'PUT', body: data });
+    nakesState.faskes = { ...nakesState.faskes, ...data };
+    return delay({ ok: true }, 400);
+  },
+
+  simpanPreferensi: (data) => {
+    if (!USE_MOCK) return request('/nakes/pengaturan/preferensi', { method: 'PUT', body: data });
+    nakesState.preferensi = { ...nakesState.preferensi, ...data };
+    return delay({ ok: true });
+  },
 };
