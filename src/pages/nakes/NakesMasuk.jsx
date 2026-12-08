@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Mail, Lock, Eye, EyeOff, Users, Activity, UserCog, Building2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { USE_MOCK } from '../../services/api.js';
 import '../../styles/nakes.css';
 
 /** Login akun institusi (tenaga kesehatan). Hanya akun ber-role `nakes` yang bisa masuk. */
@@ -37,7 +36,6 @@ export default function NakesMasuk() {
           <div><b>TBMate</b><small>TB Care Platform</small></div>
         </div>
         <div className="nk-art-body">
-          <span className="nk-pill">Dashboard Faskes</span>
           <h1>Pemantauan Terpadu Pasien TB</h1>
           <p>Pantau kepatuhan minum obat, keluhan pasien, dan kinerja kader secara real-time dalam satu dashboard.</p>
           <div className="nk-art-stats">
@@ -47,11 +45,6 @@ export default function NakesMasuk() {
           </div>
         </div>
         <div className="nk-partner"><Building2 size={14} /> Bermitra dengan RS Universitas Airlangga</div>
-        <svg className="nk-art-orn" viewBox="0 0 400 400" aria-hidden="true">
-          <circle cx="340" cy="60" r="120" fill="rgba(255,255,255,.06)" />
-          <circle cx="360" cy="360" r="80" fill="rgba(243,211,74,.12)" />
-          <circle cx="40" cy="300" r="50" fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="2" />
-        </svg>
       </section>
 
       <section className="nk-login-form">
@@ -73,12 +66,6 @@ export default function NakesMasuk() {
           {err && <p className="error-text">{err}</p>}
           <button className="nk-btn primary block" disabled={loading}>{loading ? 'Memproses…' : 'Masuk'}</button>
           <p className="nk-muted center">Belum memiliki akses? <b>Hubungi administrator institusi</b></p>
-          {USE_MOCK && (
-            <button type="button" className="nk-demo" onClick={() => setF({ ...f, email: 'ratnaindah@gmail.com', password: 'tbmate123' })}>
-              Isi akun demo: <b>ratnaindah@gmail.com</b> / tbmate123
-            </button>
-          )}
-          <p className="nk-muted center"><Link to="/masuk" className="nk-link">← Masuk aplikasi pasien / kader</Link></p>
         </form>
       </section>
     </div>
