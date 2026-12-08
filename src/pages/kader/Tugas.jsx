@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Clock, MapPin, CheckCircle2, CircleCheck, FileText } from 'lucide-react';
+import { Clock, MapPin, CircleCheck } from 'lucide-react';
 import { kader } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import TopBar from '../../components/TopBar.jsx';
@@ -27,15 +27,16 @@ export function TugasDetail() {
       <TopBar title="Tugas Hari Ini" back />
       <div className="content">
         <div className="card task-detail">
-          {t.selesai && <span className="badge badge-green" style={{ alignSelf: 'flex-start' }}><CheckCircle2 size={12} /> Selesai</span>}
+          <div className="task-meta">
+            <span><Clock size={13} /> {t.jam}</span>
+            {t.lokasi && <span><MapPin size={13} /> {t.lokasi}</span>}
+          </div>
           <h2>{t.judul}</h2>
-          <div className="info-row"><span className="icon-box"><Clock size={16} /></span><div><small>Waktu</small><b>Pukul {t.jam} WIB</b></div></div>
-          <div className="info-row"><span className="icon-box"><MapPin size={16} /></span><div><small>Lokasi</small><b>{t.lokasi || '—'}</b></div></div>
-          <div className="info-row"><span className="icon-box"><FileText size={16} /></span><div><small>Deskripsi</small><p>{t.deskripsi || 'Tidak ada deskripsi.'}</p></div></div>
+          <p className={t.deskripsi ? '' : 'muted'}>{t.deskripsi || 'Tidak ada detail tugas'}</p>
+          <button className="btn btn-primary" disabled={t.selesai} onClick={selesai}>
+            {t.selesai ? 'Tugas sudah selesai' : 'Tandai tugas selesai'}
+          </button>
         </div>
-        <button className="btn btn-primary" disabled={t.selesai} onClick={selesai}>
-          {t.selesai ? 'Tugas sudah selesai' : 'Tandai tugas selesai'}
-        </button>
       </div>
       <Modal
         open={done}
@@ -53,7 +54,7 @@ export function TugasDetail() {
 /** Form buat tugas baru. */
 export function TugasBaru() {
   const navigate = useNavigate();
-  const [f, setF] = useState({ judul: '', jam: '', lokasi: '', deskripsi: '' });
+  const [f, setF] = useState({ judul: '', jam: '', lokasi: '' });
   const [err, setErr] = useState('');
   const [saving, setSaving] = useState(false);
   const [ok, setOk] = useState(false);
@@ -71,22 +72,26 @@ export function TugasBaru() {
 
   return (
     <>
-      <TopBar title="Buat Tugas Baru" back />
+      <TopBar title="Tugas Hari Ini" back />
       <form className="content" onSubmit={submit} noValidate>
-        <div className="field">
-          <label htmlFor="judul">Judul Tugas<span className="req">*</span></label>
-          <input id="judul" className="input" placeholder="Contoh: Kunjungan rumah pasien" value={f.judul} onChange={set('judul')} />
+        <div className="card form-card task-form">
+          <h2 className="card-title" style={{ margin: 0 }}>Buat Tugas Baru</h2>
+          <p className="card-sub">Masukkan tugas baru hari ini untuk membantu kamu mengingatnya</p>
+          <div className="field">
+            <label htmlFor="judul">Judul Tugas<span className="req">*</span></label>
+            <textarea id="judul" className="input" rows={3} placeholder="Masukkan judul tugas disini..." value={f.judul} onChange={set('judul')} />
+          </div>
+          <div className="field">
+            <label htmlFor="jam">Waktu<span className="req">*</span></label>
+            <div className="input-wrap"><Clock size={15} className="input-lead" /><input id="jam" type="time" className="input" value={f.jam} onChange={set('jam')} /></div>
+          </div>
+          <div className="field">
+            <label htmlFor="lokasi">Lokasi (Opsional)</label>
+            <input id="lokasi" className="input" placeholder="Masukkan detail lokasi tugas" value={f.lokasi} onChange={set('lokasi')} />
+          </div>
+          {err && <p className="error-text">{err}</p>}
+          <button className="btn btn-primary" disabled={saving}>{saving ? 'Menyimpan…' : 'Buat tugas'}</button>
         </div>
-        <div className="field">
-          <label htmlFor="jam">Waktu<span className="req">*</span></label>
-          <input id="jam" type="time" className="input" value={f.jam} onChange={set('jam')} />
-        </div>
-        <div className="field">
-          <label htmlFor="lokasi">Lokasi (Opsional)</label>
-          <input id="lokasi" className="input" placeholder="Contoh: Puskesmas Sukolilo" value={f.lokasi} onChange={set('lokasi')} />
-        </div>
-        {err && <p className="error-text">{err}</p>}
-        <button className="btn btn-primary" disabled={saving}>{saving ? 'Menyimpan…' : 'Buat tugas'}</button>
       </form>
       <Modal
         open={ok}
