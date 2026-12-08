@@ -11,7 +11,7 @@ export const pasien = {
   role: 'pasien',
   fase: 'Fase Lanjutan',
   hariKe: 120,
-  foto: null,
+  foto: '/images/foto-profil.jpg',
   telepon: '+62 812-3450-0042',
   tanggalLahir: '2004-03-12',
   gender: 'Perempuan',
@@ -173,6 +173,7 @@ export const pendamping = {
   nama: 'Bu Rara Rahayu',
   peran: 'Kader TB/PMO',
   instansi: 'RS Universitas Airlangga',
+  foto: '/images/foto-profil.jpg',
   whatsapp: '6281234567890',
   telepon: '081234567890',
   catatan: {
@@ -194,6 +195,7 @@ export const artikel = [
     penulis: 'Sari Wijaya',
     tanggal: '10 Juli 2026',
     warna: ['#2f8f86', '#9fd7cf'],
+    gambar: '/images/artikel-pengobatan.jpg',
     kutipan:
       'Minum obat bukan sekadar rutin harian, melainkan komitmen untuk memberikan tubuh kesempatan terbaik dalam menyembuhkan diri dan mencegah risiko komplikasi yang lebih berat.',
     bagian: [
@@ -242,6 +244,7 @@ export const artikel = [
     penulis: 'Sari Wijaya',
     tanggal: '10 Juli 2026',
     warna: ['#5d8a3a', '#cfe4b6'],
+    gambar: '/images/artikel-gizi.jpg',
     kutipan:
       'Makanan bergizi bukan hanya pelengkap, melainkan bahan bakar utama bagi sistem imun tubuh untuk melawan bakteri TBC dan mempercepat proses pemulihan jaringan paru-paru.',
     bagian: [

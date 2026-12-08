@@ -29,7 +29,7 @@ export default function Profil() {
   return (
     <>
       <section className="profile-hero">
-        <span className="photo">{nama[0]}</span>
+        <span className="photo">{data?.foto ? <img src={data.foto} alt="" /> : nama[0]}</span>
         <div>
           <h1>{nama}</h1>
           <div className="id">ID Pasien: {data?.id || '-'}</div>

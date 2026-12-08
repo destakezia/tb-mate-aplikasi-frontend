@@ -64,7 +64,7 @@ export function ProfilSaya() {
       <TopBar title="Profil Saya" back />
       <form className="content" onSubmit={simpan} noValidate>
         <div className="profile-photo">
-          <span className="avatar">{f.nama[0] || '?'}</span>
+          <span className="avatar">{data.foto ? <img src={data.foto} alt="" /> : (f.nama[0] || '?')}</span>
           <small className="muted">{isKader ? data.peran : `ID Pasien: ${data.id}`}</small>
         </div>
         <div className="card form-card">

@@ -16,7 +16,7 @@ export default function PendampingSaya() {
           <>
             <section className="card">
               <div className="companion">
-                <span className="photo">{p.nama.replace('Bu ', '')[0]}</span>
+                <span className="photo">{p.foto ? <img src={p.foto} alt="" /> : p.nama.replace('Bu ', '')[0]}</span>
                 <div>
                   <b>{p.nama}</b>
                   <div className="role">{p.peran}</div>

@@ -205,7 +205,7 @@ Response: satu objek laporan (format sama seperti di atas).
   }
 ]
 ```
-`warna` = 2 warna gradasi untuk sampul. Kalau backend nanti punya gambar sampul, tambahkan field `gambar` (URL), nanti frontend menyesuaikan.
+`gambar` = URL foto sampul (opsional). Kalau kosong, sampul memakai warna pertama dari `warna`.
 
 **GET `/forum/cerita?q=`** dan **GET `/forum/cerita/:id`**
 ```json
@@ -235,7 +235,7 @@ Response: satu objek laporan (format sama seperti di atas).
 ```json
 {
   "id": "TB-2024-0042", "nama": "Alya Putri", "email": "alyaputri@gmail.com",
-  "fase": "Fase Lanjutan", "hariKe": 120, "foto": null,
+  "fase": "Fase Lanjutan", "hariKe": 120, "foto": "https://…/foto-profil.jpg",
   "statistik": { "totalDiminum": 171, "terlewat": 1, "kepatuhan": 98 }
 }
 ```
