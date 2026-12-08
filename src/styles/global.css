@@ -246,17 +246,3 @@ button.chip:hover { border-color: var(--primary-soft-2); }
 .btn-dashed { border-style: dashed; margin-top: 10px; }
 .avatar-lg { width: 56px; height: 56px; font-size: 18px; background: rgba(255,255,255,.25); color: #fff; border: 2px solid rgba(255,255,255,.5); }
 
-/* ---------- Ornamen dekoratif ---------- */
-.ornament { position: absolute; top: 0; right: 0; width: 220px; height: 176px; pointer-events: none; }
-.home-hero, .detail-hero { position: relative; overflow: hidden; }
-.home-hero > *:not(.ornament), .detail-hero > *:not(.ornament) { position: relative; }
-.card { position: relative; }
-.empty::before {
-  content: ''; display: block; width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, var(--primary-soft-2), var(--primary-soft) 60%, transparent 61%),
-              radial-gradient(circle at 75% 70%, var(--yellow-soft) 0 30%, transparent 31%);
-}
-.topbar::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-  background: linear-gradient(90deg, transparent, var(--primary-soft-2), transparent);
-}

@@ -1,4 +1,3 @@
-import Ornament from '../../components/Ornament.jsx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bell, Clock, Smile, Meh, Frown, BellRing } from 'lucide-react';
@@ -65,7 +64,6 @@ export default function Beranda() {
   return (
     <>
       <section className="home-hero">
-        <Ornament />
         <div className="row-between">
           <div>
             <div className="date">{tanggalHariIni()}</div>

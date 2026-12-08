@@ -1,4 +1,3 @@
-import Ornament from '../../components/Ornament.jsx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Hospital, Bell, Globe, Lock, FileText, ShieldQuestion, ChevronRight, LogOut } from 'lucide-react';
@@ -31,7 +30,6 @@ export default function Profil() {
   return (
     <>
       <section className="profile-hero">
-        <Ornament />
         <span className="photo">{nama[0]}</span>
         <div>
           <h1>{nama}</h1>

@@ -30,29 +30,3 @@
 .role-card.active .figure { color: #fff; }
 .role-card .figure svg { width: 56px; height: 64px; }
 
-/* Ornamen lembut di pojok halaman auth */
-.auth { position: relative; overflow: hidden; }
-.auth::before, .auth::after {
-  content: ''; position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
-}
-.auth::before { width: 180px; height: 180px; top: -70px; right: -60px; background: radial-gradient(circle, var(--primary-soft-2) 0%, rgba(201,232,228,0) 70%); }
-.auth::after { width: 140px; height: 140px; bottom: -50px; left: -50px; background: radial-gradient(circle, var(--yellow-soft) 0%, rgba(251,243,210,0) 70%); }
-.auth > * { position: relative; z-index: 1; }
-
-.demo-box {
-  margin-top: 16px; padding: 12px; border-radius: var(--radius);
-  background: #f5faf9; border: 1px dashed var(--primary-soft-2);
-  display: flex; flex-direction: column; gap: 6px;
-}
-.demo-box p { margin: 0 0 2px; font-size: 11px; color: var(--text-2); }
-.demo-box button {
-  display: flex; align-items: center; gap: 8px; padding: 7px 10px;
-  background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); text-align: left;
-}
-.demo-box button:hover { border-color: var(--primary); }
-.demo-box .em { flex: 1; font-size: 12px; }
-.demo-box .rl { font-size: 10px; color: var(--muted); }
-.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-.dot-pasien { background: var(--primary); }
-.dot-kader { background: var(--yellow); }
-.dot-nakes { background: #3b6fd8; }
