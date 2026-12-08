@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Plus, ChevronRight } from 'lucide-react';
+import { Search, Plus, ChevronRight, UserRound } from 'lucide-react';
 import TopBar from '../../components/TopBar.jsx';
 import StoryMeta from '../../components/StoryMeta.jsx';
 import { dukungan } from '../../services/api.js';
@@ -33,7 +33,7 @@ export default function Forum() {
         ) : (
           data.map((c) => (
             <button key={c.id} className="card story" style={{ textAlign: 'left' }} onClick={() => navigate(`/pasien/dukungan/forum/${c.id}`)}>
-              <span className="avatar">{c.penulis[0]}</span>
+              <span className="avatar person"><UserRound size={18} /></span>
               <div>
                 <h3>{c.penulis}</h3>
                 <p>{c.isi}</p>

@@ -22,7 +22,7 @@ export default function Artikel() {
           <p className="empty">Artikel tidak ditemukan.</p>
         ) : (
           <>
-            <div className="article-hero" style={coverStyle(a.warna)}>
+            <div className="article-hero" style={coverStyle(a.warna, a.gambar)}>
               <h1>{a.judul}</h1>
             </div>
 
@@ -51,7 +51,7 @@ export default function Artikel() {
                 <div className="stack">
                   {semua.filter((x) => x.id !== a.id).map((x) => (
                     <button key={x.id} className="menu-card" onClick={() => navigate(`/pasien/dukungan/edukasi/${x.id}`)}>
-                      <span className="icon-box" style={coverStyle(x.warna)} />
+                      <span className="icon-box" style={coverStyle(x.warna, x.gambar)} />
                       <div>
                         <span>{x.kategori}</span>
                         <b style={{ fontSize: 13 }}>{x.judul}</b>

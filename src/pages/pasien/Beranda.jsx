@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Clock, Smile, Meh, Frown, BellRing } from 'lucide-react';
+import { Bell, Clock, Smile, Meh, Frown } from 'lucide-react';
 import { beranda } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -93,14 +93,9 @@ export default function Beranda() {
           <div className="card empty">Memuat data…</div>
         ) : (
           <>
-            <div className="card reminder">
-              <div className="row-between">
-                <div className="head">
-                  <span className="ic"><Clock size={14} /></span> Reminder Dosis
-                </div>
-                <button className="link-sm" style={{ color: '#fff' }} onClick={() => setAlarm('yellow')} title="Coba tampilan alarm">
-                  <BellRing size={14} /> Tes alarm
-                </button>
+            <div className="card reminder" role="button" tabIndex={0} aria-label="Lihat alarm pengingat dosis" onClick={() => setAlarm('yellow')} onKeyDown={(e) => e.key === 'Enter' && setAlarm('yellow')}>
+              <div className="head">
+                <span className="ic"><Clock size={14} /></span> Reminder Dosis
               </div>
               <div className="time">{data.reminder.jam}<small>WIB</small></div>
               <div className="drug">{data.reminder.obat}</div>

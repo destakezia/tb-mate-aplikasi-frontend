@@ -9,7 +9,10 @@ import '../../styles/dukungan.css';
 const KATEGORI = ['Semua', 'Pengobatan', 'Efek Samping', 'Gaya Hidup'];
 const ICON = { Pengobatan: Pill, 'Efek Samping': Activity, 'Gaya Hidup': Salad };
 
-export const coverStyle = (warna) => ({ background: `linear-gradient(135deg, ${warna[0]}, ${warna[1]})` });
+/** Sampul artikel: foto dari backend (`gambar`) bila ada, selain itu warna datar. */
+export const coverStyle = (warna, gambar) => (gambar
+  ? { background: `center / cover no-repeat url(${gambar})` }
+  : { background: warna[0] });
 
 export default function Edukasi() {
   const navigate = useNavigate();
@@ -35,7 +38,7 @@ export default function Edukasi() {
             const Icon = ICON[a.kategori] || Pill;
             return (
               <article className="article-card" key={a.id}>
-                <div className="cover" style={coverStyle(a.warna)}>
+                <div className="cover" style={coverStyle(a.warna, a.gambar)}>
                   <span className="tag">{a.kategori}</span>
                   <Icon size={48} strokeWidth={1.4} />
                 </div>

@@ -1,9 +1,9 @@
 .menu-card {
-  display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px;
+  display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px 16px;
   background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow);
   text-align: left;
 }
-.menu-card .icon-box { width: 44px; height: 44px; border-radius: 12px; background: var(--primary-soft-2); }
+.menu-card .icon-box { width: 56px; height: 56px; border-radius: 14px; background: var(--primary-soft-2); }
 .menu-card b { display: block; font-size: 14px; font-weight: 600; }
 .menu-card span { font-size: 11px; color: var(--muted); }
 .menu-card .chev { margin-left: auto; color: var(--primary); flex-shrink: 0; }
@@ -67,3 +67,6 @@
 .tabs, .days { scrollbar-width: none; }
 .tabs::-webkit-scrollbar, .days::-webkit-scrollbar { display: none; }
 
+
+/* Avatar penulis cerita: ikon orang di lingkaran hijau (sesuai Figma) */
+.avatar.person { background: var(--primary); color: #fff; }

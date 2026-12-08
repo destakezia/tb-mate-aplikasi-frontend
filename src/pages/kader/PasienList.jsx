@@ -80,7 +80,7 @@ export function PasienCard({ p }) {
         </div>
         <div className="row-gap" style={{ gap: 6 }}>
           <button className="round-btn" aria-label={`Telepon ${p.nama}`} onClick={(e) => { e.stopPropagation(); navigate(`/kader/panggilan/${p.id}`); }}><Phone size={12} /></button>
-          <button className="round-btn" aria-label="Lihat detail"><ChevronRight size={14} /></button>
+          <button className="round-btn" aria-label={`Lihat detail ${p.nama}`} onClick={(e) => { e.stopPropagation(); navigate(`/kader/pasien/${p.id}`); }}><ChevronRight size={14} /></button>
         </div>
       </div>
     </div>
