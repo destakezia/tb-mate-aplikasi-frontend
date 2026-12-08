@@ -1,0 +1,31 @@
+.splash {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: linear-gradient(180deg, #23968a 0%, #1b6e68 55%, #174f4b 100%);
+  color: #fff;
+}
+.splash .logo { width: 72px; height: 72px; animation: pop .5s ease-out; }
+.splash h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .3px; }
+
+.auth { flex: 1; background: #fff; padding: 32px 24px; display: flex; flex-direction: column; }
+.auth h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; }
+.auth .lead { margin: 0 0 24px; font-size: 12px; color: var(--text-2); line-height: 1.5; }
+.auth form { display: flex; flex-direction: column; gap: 14px; }
+.auth .forgot { align-self: flex-end; font-size: 11px; color: var(--red); background: none; border: 0; padding: 0; margin-top: -6px; }
+.auth .switch { margin-top: auto; padding-top: 28px; text-align: center; font-size: 12px; color: var(--text-2); }
+.auth .switch a { color: var(--primary); text-decoration: underline; }
+.auth .google { gap: 10px; }
+
+.roles { display: flex; flex-direction: column; gap: 14px; }
+.role-card {
+  position: relative; display: flex; align-items: center; justify-content: space-between;
+  min-height: 84px; padding: 0 20px; overflow: hidden;
+  background: #eef7f6; border: 1.5px solid var(--primary-soft-2); border-radius: var(--radius);
+  color: var(--primary-dark); font-size: 14px; font-weight: 500; text-align: left;
+}
+.role-card.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.role-card .figure {
+  display: grid; place-items: end center; width: 64px; height: 84px; align-self: flex-end;
+  color: var(--primary-dark);
+}
+.role-card.active .figure { color: #fff; }
+.role-card .figure svg { width: 56px; height: 64px; }
