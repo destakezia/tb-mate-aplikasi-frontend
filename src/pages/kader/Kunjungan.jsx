@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Plus, MapPin, Clock, Pencil, ClipboardCheck, Navigation, Bike, Footprints, CheckCircle2,
   Mic, FileText, ArrowLeft, Image as ImageIcon, ChevronRight, Square, CircleCheck, CalendarDays,
+  Check, AudioLines, Pause, Play, RotateCcw,
 } from 'lucide-react';
 import { kader } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
@@ -22,7 +23,7 @@ const groupBy = (list) =>
 export function KunjunganList() {
   const navigate = useNavigate();
   const { data, loading } = useApi(() => kader.kunjungan(), []);
-  const [tab, setTab] = useState('terjadwal');
+  const [tab, setTab] = useState(useLocation().state?.tab || 'terjadwal');
   const [catat, setCatat] = useState(null);
 
   const all = data || [];
@@ -115,16 +116,19 @@ function CatatSheet({ k, onClose }) {
     <div className="sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
       <span className="sheet-handle" />
       <h2>Catat Hasil Kunjungan</h2>
-      <p className="card-sub">Pilih cara mencatat hasil kunjungan ke {k.nama}.</p>
-      <div className="stack" style={{ margin: '14px 0' }}>
-        <button className={`opt-card ${mode === 'suara' ? 'active' : ''}`} onClick={() => setMode('suara')}>
-          <span className="icon-box"><Mic size={18} /></span>
-          <div><b>Cerita dengan suara</b><small>Ceritakan hasil kunjungan, formulir terisi otomatis</small></div>
-        </button>
-        <button className={`opt-card ${mode === 'manual' ? 'active' : ''}`} onClick={() => setMode('manual')}>
-          <span className="icon-box"><FileText size={18} /></span>
-          <div><b>Isi formulir manual</b><small>Ketik sendiri hasil kunjungan</small></div>
-        </button>
+      <p className="card-sub">{k.nama} | {formatTanggal(k.tanggal)} | {k.jam} WIB</p>
+      <div className="sep" />
+      <p className="field-label">Pilih cara mencatat</p>
+      <div className="stack" style={{ margin: '8px 0 16px' }}>
+        {[
+          ['suara', 'Cerita dengan suara', 'Kamu cukup bercerita, lalu periksa hasilnya sebelum disimpan'],
+          ['manual', 'Isi formulir manual', 'Ketik dan pilih sendiri setiap kolom formulir kunjungan'],
+        ].map(([m, judul, desc]) => (
+          <button key={m} className={`opt-card ${mode === m ? 'active' : ''}`} onClick={() => setMode(m)}>
+            <span className="radio">{mode === m && <Check size={12} strokeWidth={3} />}</span>
+            <div><b>{judul}</b><small>{desc}</small></div>
+          </button>
+        ))}
       </div>
       <div className="grid2">
         <button className="btn btn-outline" onClick={onClose}>Kembali</button>
@@ -229,7 +233,7 @@ export function KunjunganNavigasi() {
 }
 
 /* ---------------- Rekam suara ---------------- */
-const CONTOH_CERITA = 'Pasien tampak lebih segar, batuk berkurang. Pasien mengaku dua kali lupa minum obat karena bekerja sampai malam. Disarankan memasang alarm dan melibatkan keluarga sebagai pengingat.';
+const CONTOH_CERITA = 'Terlihat lelah, kurang bersemangat. Keluhan batuk berdahak disertai darah dan mual. Masih dipantau dan diberikan edukasi, apabila terdapat keluhan baru maka akan di rujuk ke faskes';
 
 /** Rekam cerita kunjungan. Memakai Web Speech API jika browser mendukung; jika tidak, memakai contoh teks. */
 export function KunjunganRekam() {
@@ -247,8 +251,6 @@ export function KunjunganRekam() {
   }, [rec]);
 
   const mulai = () => {
-    setTeks('');
-    setDetik(0);
     setRec(true);
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SR) {
@@ -263,6 +265,12 @@ export function KunjunganRekam() {
     }
   };
 
+  useEffect(() => { mulai(); return () => sr.current?.stop(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const jeda = () => {
+    if (rec) { setRec(false); sr.current?.stop(); } else { setRec(true); sr.current?.start?.(); }
+  };
+
   const stop = () => {
     setRec(false);
     sr.current?.stop();
@@ -271,21 +279,35 @@ export function KunjunganRekam() {
   };
 
   const mmss = `${String(Math.floor(detik / 60)).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}`;
+  const cerita = teks || (detik > 2 ? CONTOH_CERITA.split('. ')[0] + '…' : '');
+  const poin = [
+    ['Kondisi pasien yang ditemukan', cerita.length > 0],
+    ['Hambatan yang ditemukan', /lupa|efek|mual|ekonomi|stigma|hambatan/i.test(teks) || detik > 6],
+  ];
 
   return (
     <>
-      <TopBar title="Cerita dengan Suara" back />
+      <TopBar title="Rekam Hasil Kunjungan" back />
       <div className="content rekam">
-        <p className="card-sub" style={{ textAlign: 'center' }}>
-          Ceritakan kondisi pasien, hambatan yang ditemukan, dan rekomendasi tindak lanjut. Formulir akan terisi otomatis.
-        </p>
-        <button className={`rec-circle ${rec ? 'on' : ''}`} onClick={rec ? stop : mulai} aria-label={rec ? 'Selesai merekam' : 'Mulai merekam'}>
-          <span className="wave">{Array.from({ length: 7 }, (_, i) => <i key={i} style={{ animationDelay: `${i * 0.12}s` }} />)}</span>
-          {rec ? <Square size={26} fill="#fff" /> : <Mic size={34} />}
-        </button>
-        <b className="text-primary">{rec ? `Merekam… ${mmss}` : 'Ketuk untuk mulai bercerita'}</b>
-        {teks && <div className="card small" style={{ width: '100%' }}>{teks}</div>}
-        {rec && <button className="btn btn-primary" onClick={stop}>Selesai & isi formulir</button>}
+        <div className={`rec-circle ${rec ? 'on' : ''}`}>
+          <AudioLines size={46} />
+        </div>
+        <div>
+          <p className="card-sub" style={{ margin: 0 }}>{rec ? 'Merekam cerita kunjungan...' : 'Rekaman dijeda'}</p>
+          <b className="rec-time">{mmss}</b>
+        </div>
+        <div className="rec-guide">
+          <b>Sebutkan hal berikut:</b>
+          {poin.map(([t, ok]) => (
+            <span key={t} className={ok ? 'ok' : ''}><CircleCheck size={13} /> {t}</span>
+          ))}
+          {cerita && <p className="rec-text">"...{cerita}"</p>}
+        </div>
+        <div className="rec-ctrl">
+          <button type="button" onClick={() => { setTeks(''); setDetik(0); }} aria-label="Ulangi rekaman"><RotateCcw size={16} /></button>
+          <button type="button" className="main" onClick={jeda} aria-label={rec ? 'Jeda' : 'Lanjutkan'}>{rec ? <Pause size={22} fill="#fff" /> : <Play size={22} fill="#fff" />}</button>
+          <button type="button" onClick={stop} aria-label="Selesai merekam"><Square size={14} /></button>
+        </div>
       </div>
     </>
   );
@@ -298,10 +320,11 @@ export function KunjunganHasil() {
   const { data: k } = useApi(() => kader.kunjunganDetail(id), [id]);
   const { data: hambatanList } = useApi(() => kader.hambatan(), []);
   const cerita = useLocation().state?.cerita;
+  const kalimat = cerita ? cerita.split('. ') : [];
   const [f, setF] = useState({
-    kondisi: cerita ? cerita.split('. ').slice(0, 1).join('. ') + '.' : '',
-    hambatan: cerita && /lupa/i.test(cerita) ? ['Lupa minum obat'] : [],
-    rekomendasi: cerita ? cerita.split('. ').slice(-1)[0] : '',
+    kondisi: kalimat.length > 1 ? kalimat.slice(0, -1).join('. ') + '.' : cerita || '',
+    hambatan: cerita ? ['Efek samping obat', 'Lupa minum obat'].filter((h) => cerita === CONTOH_CERITA || new RegExp(h.split(' ')[0], 'i').test(cerita)) : [],
+    rekomendasi: kalimat.length > 1 ? kalimat[kalimat.length - 1] : '',
     foto: null,
   });
   const [err, setErr] = useState('');
@@ -321,35 +344,36 @@ export function KunjunganHasil() {
 
   return (
     <>
-      <TopBar title="Formulir Hasil Kunjungan" back />
+      <TopBar title={cerita ? 'Hasil Rekaman' : 'Formulir Hasil Kunjungan'} back />
       <form className="content" onSubmit={submit} noValidate>
-        <div className="field"><label>Nama Pasien</label><input className="input" disabled value={k.nama} /></div>
-        <div className="grid2">
-          <div className="field"><label>Tanggal</label><input className="input" disabled value={formatTanggal(k.tanggal)} /></div>
-          <div className="field"><label>Jam</label><input className="input" disabled value={`${k.jam} WIB`} /></div>
-        </div>
-        <div className="field">
-          <label htmlFor="kondisi">Kondisi Pasien Ditemukan<span className="req">*</span></label>
-          <textarea id="kondisi" className="textarea" placeholder="Ceritakan kondisi pasien saat kunjungan" value={f.kondisi} onChange={(e) => setF({ ...f, kondisi: e.target.value })} />
-        </div>
-        <div className="field">
-          <label>Hambatan<span className="req">*</span></label>
-          <div className="chips">
-            {hambatanList?.map((h) => (
-              <button type="button" key={h} className={`chip ${f.hambatan.includes(h) ? 'active' : ''}`} onClick={() => toggle(h)}>{h}</button>
-            ))}
+        <div className="card form-card">
+          <h2 className="card-title" style={{ margin: 0 }}>Catat Hasil Kunjungan</h2>
+          <div className="field"><label>Nama Pasien</label><input className="input" disabled value={k.nama} /></div>
+          <div className="field"><label>Tanggal Kunjungan</label><DayPicker value={k.tanggal} disabled /></div>
+          <div className="field"><label>Jam Kunjungan</label><div className="input-wrap"><Clock size={15} className="input-lead" /><input className="input" disabled value={k.jam} /></div></div>
+          <div className="field">
+            <label htmlFor="kondisi">Kondisi Pasien Ditemukan<span className="req">*</span></label>
+            <textarea id="kondisi" className="textarea" placeholder="Catat kondisi fisik dan mental saat kunjungan" value={f.kondisi} onChange={(e) => setF({ ...f, kondisi: e.target.value })} />
           </div>
+          <div className="field">
+            <label>Hambatan yang Ditemukan<span className="req">*</span></label>
+            <div className="chips">
+              {hambatanList?.map((h) => (
+                <button type="button" key={h} className={`chip ${f.hambatan.includes(h) ? 'active' : ''}`} onClick={() => toggle(h)}>{h}</button>
+              ))}
+            </div>
+          </div>
+          <div className="field">
+            <label htmlFor="rek">Rekomendasi Tindak Lanjut</label>
+            <textarea id="rek" className="textarea" placeholder="Berikan rekomendasi yang perlu dilakukan" value={f.rekomendasi} onChange={(e) => setF({ ...f, rekomendasi: e.target.value })} />
+          </div>
+          <div className="field">
+            <label>Foto Dokumentasi Kunjungan (Opsional)</label>
+            <FotoInput file={f.foto} onChange={(foto) => setF({ ...f, foto })} label="Unggah foto kunjungan" />
+          </div>
+          {err && <p className="error-text">{err}</p>}
+          <button className="btn btn-primary">Simpan hasil kunjungan</button>
         </div>
-        <div className="field">
-          <label htmlFor="rek">Rekomendasi Tindak Lanjut</label>
-          <textarea id="rek" className="textarea" placeholder="Saran tindak lanjut untuk pasien" value={f.rekomendasi} onChange={(e) => setF({ ...f, rekomendasi: e.target.value })} />
-        </div>
-        <div className="field">
-          <label>Foto Dokumentasi (Opsional)</label>
-          <FotoInput file={f.foto} onChange={(foto) => setF({ ...f, foto })} />
-        </div>
-        {err && <p className="error-text">{err}</p>}
-        <button className="btn btn-primary">Simpan hasil kunjungan</button>
       </form>
       <Modal
         open={ok}
@@ -358,12 +382,12 @@ export function KunjunganHasil() {
         title="Hasil Tersimpan"
         actions={
           <>
-            <button className="btn btn-primary" onClick={() => navigate('/kader/kunjungan')}>Kembali ke kunjungan</button>
-            <button className="btn btn-outline" onClick={() => navigate(`/kader/kunjungan/riwayat/${id}`, { replace: true })}>Lihat detail kunjungan</button>
+            <button className="btn btn-primary" onClick={() => navigate('/kader/beranda')}>Kembali ke beranda</button>
+            <button className="btn btn-outline" onClick={() => navigate('/kader/kunjungan', { replace: true, state: { tab: 'riwayat' } })}>Lihat riwayat kunjungan</button>
           </>
         }
       >
-        <p>Hasil kunjungan ke {k.nama} berhasil disimpan.</p>
+        <p>Hasil kunjungan kamu ke pasien hari ini berhasil dicatat</p>
       </Modal>
     </>
   );

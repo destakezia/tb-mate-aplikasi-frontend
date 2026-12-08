@@ -37,8 +37,13 @@
 .tasks .jam { font-size: 10px; color: var(--muted); }
 .tasks li.done .task-body { text-decoration: line-through; color: var(--muted); }
 
-.task-detail { display: flex; flex-direction: column; gap: 12px; }
-.task-detail h2 { margin: 0; font-size: 16px; color: var(--primary-dark); }
+.task-detail, .task-form { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.task-detail h2 { margin: 0; font-size: 15px; line-height: 1.4; }
+.task-detail p { margin: 0; font-size: 12px; color: var(--text-2); line-height: 1.5; }
+.task-detail p.muted { color: var(--muted); }
+.task-meta { display: flex; gap: 14px; font-size: 11px; color: var(--primary); }
+.task-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.task-detail .btn, .task-form .btn { margin-top: auto; }
 .info-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; }
 .info-row > div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 .info-row small { font-size: 11px; color: var(--muted); }
@@ -178,6 +183,9 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .day-picker b { font-size: 14px; }
 .day-picker button.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 .day-picker button.active span { color: rgba(255,255,255,.85); }
+.day-picker.disabled button { color: var(--muted); cursor: default; }
+.day-picker.disabled button.active { background: #f0f2f2; color: var(--muted); }
+.day-picker.disabled button.active span { color: var(--muted); }
 
 /* ---------- Kunjungan ---------- */
 .group-date { display: flex; justify-content: center; }
@@ -202,6 +210,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .opt-card b { font-size: 13px; }
 .opt-card small { font-size: 11px; color: var(--muted); }
 .opt-card.active { border-color: var(--primary); background: var(--primary-soft); }
+.opt-card .radio { width: 18px; height: 18px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid #c9d1d0; display: grid; place-items: center; color: #fff; }
+.opt-card.active .radio { background: var(--primary); border-color: var(--primary); }
 
 .nav-screen { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
 .nav-screen > .mini-map { position: absolute; inset: 0; height: 100% !important; }
@@ -221,16 +231,19 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .mode small { font-size: 10px; color: var(--muted); }
 .mode.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
 
-.rekam { align-items: center; justify-content: center; gap: 20px; text-align: center; }
+.rekam { align-items: center; gap: 18px; text-align: center; padding-top: 32px; }
 .rec-circle {
-  position: relative; width: 150px; height: 150px; border-radius: 50%; border: 0;
-  background: var(--primary); color: #fff; display: grid; place-items: center;
-  box-shadow: 0 0 0 14px var(--primary-soft);
+  width: 170px; height: 170px; border-radius: 50%; background: var(--primary); color: #fff;
+  display: grid; place-items: center;
 }
-.rec-circle .wave { position: absolute; bottom: 30px; display: none; gap: 3px; align-items: center; height: 20px; }
-.rec-circle.on .wave { display: flex; }
-.rec-circle .wave i { width: 3px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.85); animation: wave 0.9s ease-in-out infinite; }
-@keyframes wave { 50% { height: 20px; } }
+.rec-time { display: block; font-size: 24px; color: var(--primary); margin-top: 2px; }
+.rec-guide { width: 100%; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 12px; }
+.rec-guide span { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+.rec-guide span.ok { color: var(--primary); }
+.rec-text { margin: 4px 0 0; padding: 10px 12px; border-radius: var(--radius-sm); background: #f0f2f2; font-size: 11px; line-height: 1.5; color: var(--text-2); }
+.rec-ctrl { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 22px; padding-bottom: 8px; }
+.rec-ctrl button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: #fff; color: var(--muted); display: grid; place-items: center; }
+.rec-ctrl button.main { width: 52px; height: 52px; border: 0; background: var(--primary); color: #fff; }
 
 /* ---------- Panggilan ---------- */
 .call { flex: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; background: #111; color: #fff; }
