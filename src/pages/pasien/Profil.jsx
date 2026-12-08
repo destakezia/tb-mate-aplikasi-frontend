@@ -9,13 +9,13 @@ import '../../styles/profil.css';
 import '../../styles/pengobatan.css';
 
 const MENU = [
-  { Icon: User, title: 'Profil Saya', desc: 'Edit data diri dan kontak' },
+  { Icon: User, title: 'Profil Saya', desc: 'Edit data diri dan kontak', to: '/pasien/profil/saya' },
   { Icon: Hospital, title: 'Pendamping & Faskes', desc: 'Kelola kader dan fasilitas kesehatan', to: '/pasien/dukungan/pendamping' },
-  { Icon: Bell, title: 'Pengaturan Notifikasi', desc: 'Atur waktu dan jenis reminder' },
-  { Icon: Globe, title: 'Bahasa', desc: 'Indonesia' },
-  { Icon: Lock, title: 'Keamanan Akun', desc: 'Ubah PIN atau kata sandi' },
-  { Icon: FileText, title: 'Kebijakan Privasi', desc: 'Cara kami menjaga data kamu' },
-  { Icon: ShieldQuestion, title: 'Bantuan & FAQ', desc: 'Hubungi tim dukungan TB Mate' },
+  { Icon: Bell, title: 'Pengaturan Notifikasi', desc: 'Atur waktu dan jenis reminder', to: '/pasien/profil/notifikasi' },
+  { Icon: Globe, title: 'Bahasa', desc: 'Indonesia', to: '/pasien/profil/bahasa' },
+  { Icon: Lock, title: 'Keamanan Akun', desc: 'Ubah kata sandi', to: '/pasien/profil/keamanan' },
+  { Icon: FileText, title: 'Kebijakan Privasi', desc: 'Cara kami menjaga data kamu', to: '/pasien/profil/privasi' },
+  { Icon: ShieldQuestion, title: 'Bantuan & FAQ', desc: 'Hubungi tim dukungan TB Mate', to: '/pasien/profil/bantuan' },
 ];
 
 export default function Profil() {
@@ -23,7 +23,6 @@ export default function Profil() {
   const { user, logout } = useAuth();
   const { data } = useApi(() => profil.get(), []);
   const [confirm, setConfirm] = useState(false);
-  const [info, setInfo] = useState(null);
 
   const nama = user?.nama || data?.nama || 'Pasien';
 
@@ -55,7 +54,7 @@ export default function Profil() {
 
         <section className="card menu-list">
           {MENU.map(({ Icon, title, desc, to }) => (
-            <button key={title} className="menu-item" onClick={() => (to ? navigate(to) : setInfo(title))}>
+            <button key={title} className="menu-item" onClick={() => navigate(to)}>
               <span className="icon-box"><Icon size={16} /></span>
               <div>
                 <b>{title}</b>
@@ -83,15 +82,6 @@ export default function Profil() {
         <p>Kamu perlu masuk lagi untuk melihat jadwal dan progres pengobatanmu.</p>
       </Modal>
 
-      <Modal
-        open={!!info}
-        closable
-        onClose={() => setInfo(null)}
-        title={info}
-        actions={<button className="btn btn-primary" onClick={() => setInfo(null)}>Oke</button>}
-      >
-        <p>Halaman ini belum ada di desain Figma dan akan dibuat pada tahap berikutnya.</p>
-      </Modal>
     </>
   );
 }

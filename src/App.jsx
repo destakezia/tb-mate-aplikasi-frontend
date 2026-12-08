@@ -6,6 +6,11 @@ import Splash from './pages/auth/Splash.jsx';
 import SignIn from './pages/auth/SignIn.jsx';
 import SignUp from './pages/auth/SignUp.jsx';
 import RoleSelect from './pages/auth/RoleSelect.jsx';
+import Kenalan from './pages/auth/Kenalan.jsx';
+import LupaSandi from './pages/auth/LupaSandi.jsx';
+import {
+  ProfilSaya, PengaturanNotifikasi, Bahasa, KeamananAkun, KebijakanPrivasi, Bantuan, WilayahKerja,
+} from './pages/akun/Akun.jsx';
 import KaderLayout from './components/KaderLayout.jsx';
 import KaderBeranda from './pages/kader/KaderBeranda.jsx';
 import InboxUrgensi from './pages/kader/InboxUrgensi.jsx';
@@ -21,6 +26,7 @@ import ProfilKader from './pages/kader/ProfilKader.jsx';
 
 import NakesLayout from './components/nakes/NakesLayout.jsx';
 import NakesMasuk from './pages/nakes/NakesMasuk.jsx';
+import NakesLupaSandi from './pages/nakes/NakesLupaSandi.jsx';
 import PilihAkses from './pages/nakes/PilihAkses.jsx';
 import Dashboard from './pages/nakes/Dashboard.jsx';
 import Intervensi from './pages/nakes/Intervensi.jsx';
@@ -65,12 +71,15 @@ export default function App() {
       <div className={frame}>
         <Routes>
           <Route path="/" element={<Splash />} />
+          <Route path="/kenalan" element={<Kenalan />} />
           <Route path="/masuk" element={<SignIn />} />
+          <Route path="/lupa-sandi" element={<LupaSandi />} />
           <Route path="/daftar" element={<SignUp />} />
           <Route path="/pilih-peran" element={<RoleSelect />} />
 
           {/* ---------- TENAGA KESEHATAN (dashboard web) ---------- */}
           <Route path="/nakes/masuk" element={<NakesMasuk />} />
+          <Route path="/nakes/lupa-sandi" element={<NakesLupaSandi />} />
           <Route path="/nakes/pilih-akses" element={<Protected role="nakes"><PilihAkses /></Protected>} />
           <Route path="/nakes" element={<Protected role="nakes"><NakesLayout /></Protected>}>
             <Route index element={<Navigate to="dashboard" replace />} />
@@ -102,6 +111,13 @@ export default function App() {
             <Route path="kunjungan/:id/rekam" element={<KunjunganRekam />} />
             <Route path="kunjungan/:id/catat" element={<KunjunganHasil />} />
             <Route path="profil" element={<ProfilKader />} />
+            <Route path="profil/saya" element={<ProfilSaya />} />
+            <Route path="profil/notifikasi" element={<PengaturanNotifikasi />} />
+            <Route path="profil/bahasa" element={<Bahasa />} />
+            <Route path="profil/keamanan" element={<KeamananAkun />} />
+            <Route path="profil/privasi" element={<KebijakanPrivasi />} />
+            <Route path="profil/bantuan" element={<Bantuan />} />
+            <Route path="profil/wilayah" element={<WilayahKerja />} />
           </Route>
 
           {/* ---------- PASIEN ---------- */}
@@ -123,6 +139,12 @@ export default function App() {
             <Route path="dukungan/forum/:id" element={<CeritaDetail />} />
             <Route path="dukungan/pendamping" element={<PendampingSaya />} />
             <Route path="profil" element={<Profil />} />
+            <Route path="profil/saya" element={<ProfilSaya />} />
+            <Route path="profil/notifikasi" element={<PengaturanNotifikasi />} />
+            <Route path="profil/bahasa" element={<Bahasa />} />
+            <Route path="profil/keamanan" element={<KeamananAkun />} />
+            <Route path="profil/privasi" element={<KebijakanPrivasi />} />
+            <Route path="profil/bantuan" element={<Bantuan />} />
             <Route path="asisten" element={<Asisten />} />
           </Route>
 

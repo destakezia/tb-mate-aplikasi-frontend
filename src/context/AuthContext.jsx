@@ -49,13 +49,16 @@ export function AuthProvider({ children }) {
     save({ ...user, role });
   };
 
+  /** Perbarui data user yang tersimpan (mis. setelah edit Profil Saya). */
+  const updateUser = (data) => save({ ...user, ...data });
+
   const logout = () => {
     setToken(null);
     save(null);
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, loginInstitusi, register, loginGoogle, chooseRole, logout }}>
+    <AuthContext.Provider value={{ user, login, loginInstitusi, register, loginGoogle, chooseRole, updateUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

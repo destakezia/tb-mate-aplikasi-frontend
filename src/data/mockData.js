@@ -12,6 +12,10 @@ export const pasien = {
   fase: 'Fase Lanjutan',
   hariKe: 120,
   foto: null,
+  telepon: '+62 812-3450-0042',
+  tanggalLahir: '2004-03-12',
+  gender: 'Perempuan',
+  alamat: 'Jl. Pulau Kapuk, Gang I No 20, Surabaya',
 };
 
 export const reminderDosis = {
@@ -324,4 +328,20 @@ export const akunDemo = [
       jabatan: 'Petugas Monitoring TB', faskes: 'RSUA Surabaya', faskesLengkap: 'RS Universitas Airlangga', foto: null,
     },
   },
+];
+
+/** Preferensi akun (menu Pengaturan Notifikasi & Bahasa). */
+export const preferensiAkun = {
+  pengingatObat: true, pengingatKontrol: true, pesanKader: true, forum: false,
+  jamPengingat: '07:00', suaraAlarm: true, bahasa: 'id',
+};
+
+/** Pertanyaan umum (menu Bantuan & FAQ). */
+export const faq = [
+  { q: 'Bagaimana cara konfirmasi minum obat?', a: 'Buka menu Pengobatan, tekan "Konfirmasi Minum Obat", lalu rekam video singkat saat kamu meminum obat. Video akan diverifikasi oleh kader atau tenaga kesehatan.' },
+  { q: 'Saya lupa minum obat, apa yang harus dilakukan?', a: 'Segera minum obat begitu ingat, kecuali sudah mendekati jadwal dosis berikutnya. Laporkan juga ke kader pendamping lewat menu Dukungan > Pendamping Saya.' },
+  { q: 'Bagaimana cara melaporkan efek samping?', a: 'Buka menu Kesehatan, pilih "Lapor Keluhan", centang keluhan yang kamu rasakan, tambahkan catatan atau foto, lalu kirim. Keluhan berat akan langsung diteruskan ke faskes.' },
+  { q: 'Apakah data saya aman?', a: 'Data kamu hanya bisa dilihat oleh kader pendamping dan tenaga kesehatan di faskes tempat kamu berobat. Kami tidak membagikan data kepada pihak lain tanpa izinmu.' },
+  { q: 'Bagaimana cara mengganti kader pendamping?', a: 'Hubungi faskes tempat kamu berobat. Petugas di faskes dapat memindahkan pendampingan ke kader lain di wilayahmu.' },
+  { q: 'Alarm pengingat tidak berbunyi, kenapa?', a: 'Pastikan notifikasi TB Mate diizinkan di pengaturan HP dan pengingat obat aktif di menu Profil > Pengaturan Notifikasi.' },
 ];

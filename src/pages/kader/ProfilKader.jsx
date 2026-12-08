@@ -9,13 +9,13 @@ import '../../styles/profil.css';
 import '../../styles/pengobatan.css';
 
 const MENU = [
-  { Icon: User, title: 'Profil Saya', desc: 'Edit data diri dan kontak' },
-  { Icon: Building2, title: 'Wilayah Kerja', desc: 'Faskes yang terhubung' },
-  { Icon: Bell, title: 'Pengaturan Notifikasi', desc: 'Atur waktu dan jenis reminder' },
-  { Icon: Globe, title: 'Bahasa', desc: 'Indonesia' },
-  { Icon: Lock, title: 'Keamanan Akun', desc: 'Ubah PIN atau kata sandi' },
-  { Icon: FileText, title: 'Kebijakan Privasi', desc: 'Cara kami menjaga data kamu' },
-  { Icon: CircleHelp, title: 'Bantuan & FAQ', desc: 'Hubungi tim dukungan TB Mate' },
+  { Icon: User, title: 'Profil Saya', desc: 'Edit data diri dan kontak', to: '/kader/profil/saya' },
+  { Icon: Building2, title: 'Wilayah Kerja', desc: 'Faskes yang terhubung', to: '/kader/profil/wilayah' },
+  { Icon: Bell, title: 'Pengaturan Notifikasi', desc: 'Atur waktu dan jenis reminder', to: '/kader/profil/notifikasi' },
+  { Icon: Globe, title: 'Bahasa', desc: 'Indonesia', to: '/kader/profil/bahasa' },
+  { Icon: Lock, title: 'Keamanan Akun', desc: 'Ubah kata sandi', to: '/kader/profil/keamanan' },
+  { Icon: FileText, title: 'Kebijakan Privasi', desc: 'Cara kami menjaga data kamu', to: '/kader/profil/privasi' },
+  { Icon: CircleHelp, title: 'Bantuan & FAQ', desc: 'Hubungi tim dukungan TB Mate', to: '/kader/profil/bantuan' },
 ];
 
 export default function ProfilKader() {
@@ -54,8 +54,8 @@ export default function ProfilKader() {
         </section>
 
         <section className="card menu-list">
-          {MENU.map(({ Icon, title, desc }) => (
-            <button key={title} className="menu-item">
+          {MENU.map(({ Icon, title, desc, to }) => (
+            <button key={title} className="menu-item" onClick={() => navigate(to)}>
               <span className="icon-box"><Icon size={16} /></span>
               <div><b>{title}</b><span>{desc}</span></div>
               <ChevronRight className="chev" size={16} />
