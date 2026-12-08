@@ -47,7 +47,8 @@ Selama backend belum tersambung, aplikasi memakai **data contoh (mock)**. **Pera
 ## Fitur yang sudah dibuat
 
 ### Umum
-- Splash, Daftar, Masuk, Pilih Peran
+- Bumper pembuka (logo, nama, dan gambaran singkat aplikasi), perkenalan 3 halaman saat pertama kali dibuka
+- Daftar, Masuk, Pilih Peran, **Lupa sandi** (email → kode verifikasi → sandi baru)
 - **Login dengan klasifikasi peran dari email** → diarahkan otomatis ke halaman sesuai peran
 - Halaman dilindungi sesuai peran (pasien tidak bisa membuka halaman kader, dst.)
 
@@ -58,7 +59,7 @@ Selama backend belum tersambung, aplikasi memakai **data contoh (mock)**. **Pera
 | Pengobatan | Konfirmasi minum obat dengan video, kalender kepatuhan + detail per hari, jadwal kontrol & ambil obat |
 | Kesehatan | Lapor keluhan TB + foto, riwayat laporan, kontak faskes |
 | Dukungan | Pusat edukasi & artikel, forum peer support (baca, posting anonim), pendamping saya |
-| Profil | Data diri, statistik kepatuhan, keluar akun, Asisten TB (chatbot) |
+| Profil | Statistik kepatuhan, **Profil Saya** (edit data diri), Pengaturan Notifikasi, Bahasa, Keamanan Akun (ganti sandi), Kebijakan Privasi, Bantuan & FAQ, keluar akun, Asisten TB (chatbot) |
 
 ### Kader / PMO
 | Menu | Fitur |
@@ -66,22 +67,22 @@ Selama backend belum tersambung, aplikasi memakai **data contoh (mock)**. **Pera
 | Beranda | Sapaan, tugas tersisa & butuh tindak lanjut, ringkasan pasien, checklist tugas hari ini, inbox urgensi |
 | Tugas | Detail tugas + tandai selesai, buat tugas baru |
 | Inbox Urgensi | Filter Darurat/Sedang/Ringan, tombol hubungi pasien |
-| Panggilan | Layar video call (timer, mic, kamera, speaker) → pop-up **Lapor Follow-Up** |
+| Panggilan | Layar video call (timer, mic, kamera, speaker, tambah peserta) → pop-up **Lapor Follow-Up** |
 | Pasien | Cari & filter pasien dampingan; detail pasien dengan tab **Kepatuhan Obat, Keluhan TB, Jadwal Faskes, Follow-up** |
 | Follow-up | Form lapor hasil follow-up (pilih pasien, tanggal, jam, catatan, foto), riwayat follow-up |
 | Kunjungan | Kalender kunjungan, tambah/edit jadwal, navigasi ke rumah pasien (buka Google Maps), catat hasil lewat **cerita suara** atau **formulir manual**, riwayat & detail kunjungan |
-| Profil | Performa pendampingan, menu pengaturan, keluar |
+| Profil | Performa pendampingan, Profil Saya, Wilayah Kerja, Pengaturan Notifikasi, Bahasa, Keamanan Akun, Kebijakan Privasi, Bantuan & FAQ, keluar |
 
 ### Tenaga Kesehatan (dashboard web)
 | Menu | Fitur |
 | --- | --- |
-| Masuk | Login akun institusi + verifikasi akses faskes |
-| Dashboard | Statistik utama, live telemetry feed, daftar prioritas intervensi, tren kepatuhan (grafik), beban kerja kader, impor dari SITB |
-| Intervensi | Tabel pasien eskalasi, filter & cari, **Eskalasi Medis**, **Re-assign kader**, paginasi |
+| Masuk | Login akun institusi, lupa kata sandi, pilih akses & faskes |
+| Dashboard | Statistik utama, live telemetry feed (pratinjau **Video VDOT**), daftar prioritas intervensi, tren kepatuhan + LTFU (grafik), beban kerja kader, impor dari SITB, notifikasi & menu akun di header |
+| Intervensi | Tabel pasien eskalasi, filter & cari, modal **Detail** pasien, form **Eskalasi Medis**, **Re-assign kader**, paginasi |
 | Manajemen Pasien | Ringkasan per fase, cari/filter, detail pasien, tambah pasien |
-| Manajemen Kader | Daftar kader + kinerja, profil kader, hubungi via WhatsApp, tambah kader |
+| Manajemen Kader | Daftar kader + kinerja, panel Profile Kader (performa, distribusi ulang), hubungi via WhatsApp, tambah & ubah data kader |
 | Laporan | Grafik tren 6 bulan, distribusi fase, unduh template laporan SITB |
-| Pengaturan | Info faskes (bisa disimpan), koneksi & integrasi, preferensi sistem (toggle), audit log |
+| Pengaturan | Info faskes (bisa disimpan), koneksi & integrasi, preferensi sistem (toggle), audit log, akun & ganti kata sandi |
 
 ---
 
@@ -101,6 +102,7 @@ Selama backend belum tersambung, aplikasi memakai **data contoh (mock)**. **Pera
 | 10 | Seluruh fitur Kader/PMO |
 | 11 | Dashboard web Tenaga Kesehatan |
 | 12 | Penyesuaian ulang tampilan Kader & Tenaga Kesehatan agar sama dengan Figma |
+| 13 | Bumper pembuka & perkenalan, lupa sandi, halaman menu profil, modal Detail/VDOT/Eskalasi dashboard sesuai Figma |
 
 Detail tiap tahap bisa dilihat di tab **Commits** GitHub.
 
@@ -121,7 +123,8 @@ src/
 │   ├── mockKader.js        # Data contoh kader
 │   └── mockNakes.js        # Data contoh dashboard faskes
 ├── pages/
-│   ├── auth/               # Splash, Masuk, Daftar, Pilih Peran
+│   ├── auth/               # Bumper, Perkenalan, Masuk, Daftar, Lupa Sandi, Pilih Peran
+│   ├── akun/               # Menu profil bersama pasien & kader (Profil Saya, Notifikasi, dst.)
 │   ├── pasien/             # Halaman peran Pasien
 │   ├── kader/              # Halaman peran Kader/PMO
 │   └── nakes/              # Halaman dashboard Tenaga Kesehatan

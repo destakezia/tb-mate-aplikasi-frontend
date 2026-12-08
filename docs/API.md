@@ -44,6 +44,15 @@ Contoh isi data lengkap ada di [`src/data/mockData.js`](../src/data/mockData.js)
 | POST | `/forum/cerita` | Posting cerita (anonim) | Posting Cerita |
 | GET | `/pasien/pendamping` | Data kader pendamping | Pendamping Saya |
 | GET | `/pasien/profil` | Profil + statistik kepatuhan | Profil |
+| POST | `/auth/lupa-sandi` | Kirim kode verifikasi ke email `{ email }` | Lupa Sandi (HP & dashboard) |
+| POST | `/auth/lupa-sandi/verifikasi` | Cek kode 6 angka `{ email, kode }` → `{ resetToken }` | Lupa Sandi |
+| POST | `/auth/lupa-sandi/reset` | Simpan sandi baru `{ resetToken, password }` | Lupa Sandi |
+| PUT | `/auth/sandi` | Ganti sandi saat login `{ lama, baru }` | Keamanan Akun, Pengaturan dashboard |
+| PUT | `/akun/profil` | Ubah data diri `{ nama, telepon, alamat, tanggalLahir, gender }` | Profil Saya |
+| GET | `/akun/preferensi` | Preferensi notifikasi & bahasa | Pengaturan Notifikasi, Bahasa |
+| PUT | `/akun/preferensi` | Simpan preferensi (sebagian field) | Pengaturan Notifikasi, Bahasa |
+| GET | `/master/faq` | Daftar pertanyaan umum `[{ q, a }]` | Bantuan & FAQ |
+| POST | `/akun/bantuan` | Kirim pesan ke tim dukungan `{ pesan }` | Bantuan & FAQ |
 
 ---
 
@@ -231,6 +240,16 @@ Response: satu objek laporan (format sama seperti di atas).
 }
 ```
 
+### Akun (menu Profil pasien & kader)
+
+**GET `/akun/preferensi`**
+```json
+{ "pengingatObat": true, "pengingatKontrol": true, "pesanKader": true, "forum": false, "jamPengingat": "07:00", "suaraAlarm": true, "bahasa": "id" }
+```
+`bahasa`: `"id" | "jv" | "en"`. Untuk kader, field yang sama dipakai dengan arti: `pengingatObat` = inbox urgensi, `pengingatKontrol` = jadwal kunjungan, `pesanKader` = pesan dari faskes, `forum` = ringkasan mingguan.
+
+**Lupa sandi**: kode verifikasi 6 angka dikirim ke email dan sebaiknya berlaku 10 menit. Mode mock menerima kode 6 angka apa pun.
+
 ---
 
 ## Kader / PMO
@@ -342,6 +361,8 @@ Data contoh lengkap: [`src/data/mockNakes.js`](../src/data/mockNakes.js). Semua 
 | POST | `/nakes/pasien` | Tambah pasien | Manajemen Pasien |
 | GET | `/nakes/kader` | Ringkasan + daftar kader | Manajemen Kader |
 | POST | `/nakes/kader` | Tambah kader `{ nama, wilayah, telepon, email }` | Manajemen Kader |
+| PUT | `/nakes/kader/:id` | Ubah data kader `{ nama, wilayah, telepon, email, status }` | Manajemen Kader (ikon pensil) |
+| POST | `/nakes/kader/:id/distribusi-ulang` | Bagi ulang pasien kader ke kader terdekat → `{ ok, dipindahkan }` | Profile Kader |
 | GET | `/nakes/laporan?periode=` | Ringkasan, tren, daftar template SITB | Laporan |
 | GET | `/nakes/laporan/:templateId/unduh?periode=` | **File** laporan (xlsx/csv/pdf) | Laporan |
 | POST | `/nakes/sitb/impor` | Impor data dari SITB → `{ ok, jumlah }` | Dashboard |
@@ -352,31 +373,36 @@ Data contoh lengkap: [`src/data/mockNakes.js`](../src/data/mockNakes.js). Semua 
 **GET `/nakes/dashboard`**
 ```json
 {
-  "ringkasan": { "pasienAktif": 1092, "kepatuhan": 88.4, "kepatuhanDelta": 2.1, "risikoTinggi": 14, "kaderAktif": 48, "intensif": 928, "lanjutan": 164, "ltfu": 42, "kasusSukses": 42 },
-  "telemetri": [ { "id": 1, "tipe": "dosis", "pasien": "Pak Slamet", "isi": "Melewatkan dosis pagi (3 hari berturut-turut)", "waktu": "2 menit lalu" } ],
+  "ringkasan": { "pasienAktif": 1092, "kepatuhan": 88.4, "kepatuhanDelta": 2.1, "risikoTinggi": 14, "kaderAktif": 48, "intensif": 928, "lanjutan": 164, "ltfu": 42, "kasusSukses": 42, "rataPasienKader": 15, "followUpKader": 6 },
+  "telemetri": [ { "id": 1, "tipe": "vdot", "pasien": "Pak Budi", "pasienId": "TB-RSUA-031", "isi": "Mengirim bukti Video VDOT — Konsumsi Pagi", "waktu": "2 menit lalu", "status": "terverifikasi", "video": true } ],
   "prioritas": [ "…objek intervensi…" ],
   "tren": { "bulan": ["Mar","Apr","Mei","Jun","Jul","Agt"], "semua": [84,85,85.5,86,87,88.4], "intensif": [], "lanjutan": [], "ltfu": [12,10,11,9,10,8] },
   "bebanKader": [ "…objek kader…" ]
 }
 ```
-`telemetri[].tipe`: `"dosis" | "efek"`. Idealnya feed ini real-time (WebSocket/SSE); untuk awal cukup di-polling.
+`telemetri[].tipe`: `"vdot" | "efek" | "dosis" | "sync" | "verif"`; `status`: `"terverifikasi" | "diteruskan" | "tersinkron" | null`; `video: true` menampilkan tombol **Lihat** (pratinjau Video VDOT). Filter "Dosis Terlewat" = `tipe: "dosis"`, "Efek Samping" = `tipe: "efek"`. Idealnya feed ini real-time (WebSocket/SSE); untuk awal cukup di-polling.
 
 **Objek intervensi / pasien faskes**
 ```json
 {
-  "id": "TB-RSUA-882", "nama": "Pak Slamet", "usia": 45, "risiko": "tinggi",
-  "masalah": "Lewat 3 Dosis Berturut-turut", "fase": "Fase Intensif",
-  "kader": "Bu Yuli", "wilayah": "Wilayah A", "sumber": "Mobile App & VDOT Sync", "waktu": "2 jam lalu",
-  "kepatuhan": 67
+  "id": "TB-RSUA-092", "nama": "Alya Putri", "usia": 22, "risiko": "tinggi",
+  "masalah": "Lewat 6 Dosis Berturut-turut", "fase": "Fase Intensif",
+  "kader": "Bu Rara", "wilayah": "Wilayah A", "sumber": "Mobile App 1-Tap & VDOT Sync", "waktu": "2 jam lalu",
+  "alamat": "Jl. Pulau Kapuk, Gang I No 20, Surabaya", "telepon": "6281234500042", "terakhirDipantau": "4 hari lalu",
+  "dosisMinggu": [true, true, false, false, false, false, false],
+  "efekSamping": [ { "tanggal": "8 Agt", "isi": "Batuk berdahak disertai darah" } ],
+  "catatanKader": "Pasien sering begadang dan lupa minum obat pagi.",
+  "kepatuhan": 29
 }
 ```
+`dosisMinggu` = 7 nilai Senin–Minggu, dipakai modal **Detail**. `alamat`, `telepon`, `masalah`, `sumber` dipakai modal **Eskalasi Medis**.
 `risiko`: `"tinggi" | "perhatian" | "normal"`. `kepatuhan` hanya wajib di `/nakes/pasien`. Response `/nakes/pasien` berbentuk `{ "ringkasan": {…}, "data": [ … ] }`.
 
 **POST `/nakes/pasien`**: `{ nama, nik (16 digit), usia, gender, fase, kaderId, telepon, alamat }`.
 
 **Objek kader**
 ```json
-{ "id": "K-01", "nama": "Bu Yuli", "status": "Kunjungan Rumah", "wilayah": "Wilayah A", "pasien": 18, "bergabung": "Jan 2024", "sukses": 94, "telepon": "6281200000001" }
+{ "id": "K-01", "nama": "Bu Rara", "status": "Kunjungan Rumah", "wilayah": "Wilayah A", "pasien": 18, "bergabung": "Jan 2024", "sukses": 94, "telepon": "6281200000001", "email": "rararahayu@tbmate.id", "bulanAktif": 12, "kunjunganHariIni": 2, "kunjunganSelesai": 2 }
 ```
 `status`: `"Aktif Online" | "Kunjungan Rumah" | "Istirahat"`. Response `/nakes/kader`: `{ "ringkasan": { "total", "kunjunganHariIni", "rataSukses", "tidakAktif" }, "data": [ … ] }`.
 
