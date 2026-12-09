@@ -72,6 +72,7 @@ Selama backend belum tersambung, aplikasi memakai **data contoh (mock)**. **Pera
 | `rararahayu@gmail.com` | `tbmate123` | Kader / PMO | `/kader/beranda` |
 | `ratnaindah@gmail.com` | `tbmate123` | Tenaga Kesehatan | **Dashboard web** ([`web/`](web/)), bukan aplikasi HP |
 
+- Kata sandi `tbmate123` hanya untuk **data contoh** dan backend lokal. Jangan dipakai untuk akun sungguhan atau server yang bisa diakses orang lain.
 - Akun tenaga kesehatan **ditolak** di aplikasi HP dengan pesan agar memakai Dashboard Faskes.
 - Akun baru bisa dibuat di halaman **Daftar**, lalu memilih peran Pasien atau Kader. Akun tenaga kesehatan tidak bisa dibuat sendiri (dibuat admin faskes).
 

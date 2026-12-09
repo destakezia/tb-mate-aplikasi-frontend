@@ -12,6 +12,7 @@ Contoh isi data lengkap ada di [`src/data/mockData.js`](../src/data/mockData.js)
   Authorization: Bearer <token>
   ```
 - Response boleh dibungkus `{ "data": ... }` atau langsung objeknya. Frontend menerima keduanya.
+- **Keamanan:** semua token dan kata sandi di dokumen ini hanya placeholder (`<token JWT>`, `<kata sandi>`). Jangan pernah menaruh kunci API, token, atau kata sandi sungguhan di repo, termasuk folder `docs/`. Simpan di `.env` (sudah masuk `.gitignore`); kunci layanan pihak ketiga hanya disimpan di backend, bukan di variabel `VITE_*` karena nilainya ikut terbaca di file JavaScript yang dikirim ke browser.
 - Jika gagal, kirim status HTTP 4xx/5xx dengan body:
   ```json
   { "message": "Email atau kata sandi salah" }
@@ -63,17 +64,17 @@ Contoh isi data lengkap ada di [`src/data/mockData.js`](../src/data/mockData.js)
 **POST `/auth/register`**
 ```json
 // request
-{ "nama": "Alya Putri", "email": "alyaputri@gmail.com", "password": "rahasia123" }
+{ "nama": "Alya Putri", "email": "alyaputri@gmail.com", "password": "<kata sandi>" }
 // response
-{ "token": "eyJhbGciOi...", "user": { "id": "TB-2024-0042", "nama": "Alya Putri", "email": "alyaputri@gmail.com", "role": null } }
+{ "token": "<token JWT>", "user": { "id": "TB-2024-0042", "nama": "Alya Putri", "email": "alyaputri@gmail.com", "role": null } }
 ```
 
 **POST `/auth/login`**
 ```json
 // request
-{ "email": "alyaputri@gmail.com", "password": "rahasia123" }
+{ "email": "alyaputri@gmail.com", "password": "<kata sandi>" }
 // response
-{ "token": "eyJhbGciOi...", "user": { "id": "TB-2024-0042", "nama": "Alya Putri", "email": "alyaputri@gmail.com", "role": "pasien" } }
+{ "token": "<token JWT>", "user": { "id": "TB-2024-0042", "nama": "Alya Putri", "email": "alyaputri@gmail.com", "role": "pasien" } }
 ```
 
 #### Klasifikasi peran dari email
@@ -91,7 +92,7 @@ Jadi backend cukup menyimpan kolom `role` di tabel user. Akun `nakes` **dibuat o
 
 Saat login dari dashboard web, frontend mengirim `"portal": "nakes"`. Jika akun bukan `nakes`, balas status `403` dengan `{ "message": "Akun ini bukan akun tenaga kesehatan." }`.
 
-Akun demo yang dipakai mode mock (sandi `tbmate123`): `alyaputri@gmail.com` (pasien), `rararahayu@gmail.com` (kader), `ratnaindah@gmail.com` (nakes, hanya untuk dashboard web). Sebaiknya backend memakai akun seed yang sama supaya mudah dites.
+Akun contoh untuk **mode mock**: `alyaputri@gmail.com` (pasien), `rararahayu@gmail.com` (kader), `ratnaindah@gmail.com` (nakes, hanya untuk dashboard web). Kata sandinya ada di tabel *Akun untuk mencoba* di [README](../README.md) dan hanya berlaku untuk data contoh. Backend boleh membuat akun yang sama untuk pengembangan lokal, tetapi server yang bisa diakses orang lain **tidak boleh** memakai sandi tersebut.
 
 Pesan error yang diharapkan: `401` "Kata sandi salah.", `404` "Email belum terdaftar. Silakan daftar terlebih dahulu.", `409` (register) "Email sudah terdaftar. Silakan masuk."
 

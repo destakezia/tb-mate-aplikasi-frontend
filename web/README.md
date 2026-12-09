@@ -34,7 +34,7 @@ cp .env.example .env      # Windows: copy .env.example .env
 npm run dev               # buka http://localhost:5173
 ```
 
-Secara default `VITE_USE_MOCK=true` → web berjalan dengan **data contoh** tanpa backend. Login dengan email apa pun & kata sandi minimal 6 karakter (terisi otomatis: `nakes@rsua.id` / `tbmate123`).
+Secara default `VITE_USE_MOCK=true` → web berjalan dengan **data contoh** tanpa backend. Login dengan email apa pun & kata sandi minimal 6 karakter (terisi otomatis: `nakes@rsua.id` / `tbmate123`, khusus data contoh). Isian otomatis ini hanya aktif saat `VITE_USE_MOCK=true`; dengan backend sungguhan form login kosong.
 
 | Script | Fungsi |
 |---|---|
