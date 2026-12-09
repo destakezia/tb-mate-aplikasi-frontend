@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import PasienLayout from './components/PasienLayout.jsx';
 
@@ -25,17 +25,6 @@ import {
 } from './pages/kader/Kunjungan.jsx';
 import ProfilKader from './pages/kader/ProfilKader.jsx';
 
-import NakesLayout from './components/nakes/NakesLayout.jsx';
-import NakesMasuk from './pages/nakes/NakesMasuk.jsx';
-import NakesLupaSandi from './pages/nakes/NakesLupaSandi.jsx';
-import PilihAkses from './pages/nakes/PilihAkses.jsx';
-import Dashboard from './pages/nakes/Dashboard.jsx';
-import Intervensi from './pages/nakes/Intervensi.jsx';
-import ManajemenPasien from './pages/nakes/ManajemenPasien.jsx';
-import ManajemenKader from './pages/nakes/ManajemenKader.jsx';
-import Laporan from './pages/nakes/Laporan.jsx';
-import Pengaturan from './pages/nakes/Pengaturan.jsx';
-
 import Beranda from './pages/pasien/Beranda.jsx';
 import Notifikasi from './pages/pasien/Notifikasi.jsx';
 import Pengobatan from './pages/pasien/Pengobatan.jsx';
@@ -56,20 +45,16 @@ import Asisten from './pages/pasien/Asisten.jsx';
 /** Halaman yang butuh login. `role` = peran yang boleh membuka. */
 function Protected({ role, children }) {
   const { user } = useAuth();
-  if (!user) return <Navigate to={role === 'nakes' ? '/nakes/masuk' : '/masuk'} replace />;
+  if (!user) return <Navigate to="/masuk" replace />;
   if (!user.role) return <Navigate to="/pilih-peran" replace />;
   if (role && user.role !== role) return <Navigate to="/" replace />;
   return children;
 }
 
 export default function App() {
-  // Dashboard tenaga kesehatan tampil lebar (web); peran lain tampil dalam bingkai HP.
-  const { pathname } = useLocation();
-  const frame = pathname.startsWith('/nakes') ? 'desk' : 'phone';
-
   return (
     <AuthProvider>
-      <div className={frame}>
+      <div className="phone">
         <Routes>
           <Route path="/" element={<Splash />} />
           <Route path="/kenalan" element={<Kenalan />} />
@@ -77,20 +62,6 @@ export default function App() {
           <Route path="/lupa-sandi" element={<LupaSandi />} />
           <Route path="/daftar" element={<SignUp />} />
           <Route path="/pilih-peran" element={<RoleSelect />} />
-
-          {/* ---------- TENAGA KESEHATAN (dashboard web) ---------- */}
-          <Route path="/nakes/masuk" element={<NakesMasuk />} />
-          <Route path="/nakes/lupa-sandi" element={<NakesLupaSandi />} />
-          <Route path="/nakes/pilih-akses" element={<Protected role="nakes"><PilihAkses /></Protected>} />
-          <Route path="/nakes" element={<Protected role="nakes"><NakesLayout /></Protected>}>
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="intervensi" element={<Intervensi />} />
-            <Route path="pasien" element={<ManajemenPasien />} />
-            <Route path="kader" element={<ManajemenKader />} />
-            <Route path="laporan" element={<Laporan />} />
-            <Route path="pengaturan" element={<Pengaturan />} />
-          </Route>
 
           {/* ---------- KADER / PMO ---------- */}
           <Route path="/kader/panggilan/:id" element={<Protected role="kader"><Panggilan /></Protected>} />

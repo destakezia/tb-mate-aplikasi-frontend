@@ -18,13 +18,8 @@ export function AuthProvider({ children }) {
 
   const login = async (payload) => {
     const { token, user: u } = await auth.login(payload);
-    setToken(token);
-    save(u);
-    return u;
-  };
-
-  const loginInstitusi = async (payload) => {
-    const { token, user: u } = await auth.loginInstitusi(payload);
+    // Akun nakes dipakai di dashboard web (folder /web), bukan di aplikasi HP.
+    if (u.role === 'nakes') throw new Error('Akun tenaga kesehatan masuk lewat Dashboard Faskes (web), bukan aplikasi ini.');
     setToken(token);
     save(u);
     return u;
@@ -58,7 +53,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, loginInstitusi, register, loginGoogle, chooseRole, updateUser, logout }}>
+    <AuthContext.Provider value={{ user, login, register, loginGoogle, chooseRole, updateUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

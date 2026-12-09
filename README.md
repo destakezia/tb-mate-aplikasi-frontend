@@ -1,27 +1,45 @@
-# TB Mate — Aplikasi (Frontend)
+# TB Mate — Frontend (Aplikasi HP + Dashboard Web)
 
-Frontend **TB Mate**, platform pendamping pengobatan Tuberkulosis untuk tiga pengguna:
+Frontend **TB Mate**, platform pendamping pengobatan Tuberkulosis untuk tiga pengguna. Repo ini berisi **dua aplikasi** yang memakai **satu backend** (kontrak di [`docs/API.md`](docs/API.md)):
+
+| Folder | Aplikasi | Pengguna | Teknologi |
+| --- | --- | --- | --- |
+| `/` (root) | **Aplikasi HP** (tampil seperti HP, bisa dibungkus APK dengan Capacitor) | Pasien & Kader | React 18 + JavaScript + Vite |
+| [`web/`](web/) | **Dashboard Faskes** (web desktop) | Tenaga kesehatan | React 19 + TypeScript + Tailwind + Vite |
+
+Masing-masing berdiri sendiri (punya `package.json` sendiri), jadi tim aplikasi HP dan tim web bisa bekerja bersamaan tanpa saling bentrok. Panduan dashboard web: [`web/README.md`](web/README.md).
+
+Ringkasan pengguna:
 
 | Peran | Tampilan | Untuk apa |
 | --- | --- | --- |
 | **Pasien TB** | Aplikasi HP | Pengingat & konfirmasi minum obat, lapor keluhan, edukasi, forum |
 | **Kader / PMO** | Aplikasi HP | Memantau pasien dampingan, follow-up, jadwal & hasil kunjungan rumah |
-| **Tenaga Kesehatan** | Dashboard web | Memantau seluruh pasien faskes, intervensi, kader, laporan SITB |
+| **Tenaga Kesehatan** | Dashboard web (folder [`web/`](web/)) | Memantau seluruh pasien faskes, intervensi, kader, laporan SITB |
 
-Dibangun dengan **React + Vite**. Desain mengikuti Figma halaman **"Iterasi 3 - FINAL PROTOTYPE MOBILE"** (termasuk bagian *Dashboard* untuk tenaga kesehatan).
+Desain aplikasi HP mengikuti Figma **"Iterasi 3 - FINAL PROTOTYPE MOBILE"**; dashboard web mengikuti Figma **"Dashboard - FINAL PROTOTYPE DASHBOARD"**.
 
 ---
 
 ## Cara menjalankan
 
-Butuh [Node.js](https://nodejs.org) versi 18 ke atas.
+Butuh [Node.js](https://nodejs.org) versi 20 ke atas.
 
+**Aplikasi HP (pasien & kader)**
 ```bash
 npm install
-npm run dev
+npm run dev          # http://localhost:5173
 ```
 
-Buka http://localhost:5173. Aplikasi pasien & kader tampil dalam bingkai HP; dashboard tenaga kesehatan tampil lebar.
+**Dashboard web (tenaga kesehatan)**
+```bash
+cd web
+npm install
+cp .env.example .env
+npm run dev          # http://localhost:5173 (jalankan salah satu saja, atau ubah port)
+```
+
+Pintasan dari root: `npm run web:install`, `npm run web:dev`, `npm run web:build`. Aplikasi HP tampil dalam bingkai HP.
 
 | Perintah | Fungsi |
 | --- | --- |
@@ -37,9 +55,9 @@ Selama backend belum tersambung, aplikasi memakai **data contoh (mock)**. **Pera
 | --- | --- | --- | --- |
 | `alyaputri@gmail.com` | `tbmate123` | Pasien TB | `/pasien/beranda` |
 | `rararahayu@gmail.com` | `tbmate123` | Kader / PMO | `/kader/beranda` |
-| `ratnaindah@gmail.com` | `tbmate123` | Tenaga Kesehatan | `/nakes/dashboard` |
+| `ratnaindah@gmail.com` | `tbmate123` | Tenaga Kesehatan | **Dashboard web** ([`web/`](web/)), bukan aplikasi HP |
 
-- Dashboard tenaga kesehatan juga punya halaman login sendiri: **`/nakes/masuk`**.
+- Akun tenaga kesehatan **ditolak** di aplikasi HP dengan pesan agar memakai Dashboard Faskes.
 - Akun baru bisa dibuat di halaman **Daftar**, lalu memilih peran Pasien atau Kader. Akun tenaga kesehatan tidak bisa dibuat sendiri (dibuat admin faskes).
 
 ---
@@ -73,16 +91,9 @@ Selama backend belum tersambung, aplikasi memakai **data contoh (mock)**. **Pera
 | Kunjungan | Kalender kunjungan, tambah/edit jadwal, navigasi ke rumah pasien (buka Google Maps), catat hasil lewat **cerita suara** atau **formulir manual**, riwayat & detail kunjungan |
 | Profil | Performa pendampingan, Profil Saya, Wilayah Kerja, Pengaturan Notifikasi, Bahasa, Keamanan Akun, Kebijakan Privasi, Bantuan & FAQ, keluar |
 
-### Tenaga Kesehatan (dashboard web)
-| Menu | Fitur |
-| --- | --- |
-| Masuk | Login akun institusi, lupa kata sandi, pilih akses & faskes |
-| Dashboard | Statistik utama, live telemetry feed (pratinjau **Video VDOT**), daftar prioritas intervensi, tren kepatuhan + LTFU (grafik), beban kerja kader, impor dari SITB, notifikasi & menu akun di header |
-| Intervensi | Tabel pasien eskalasi, filter & cari, modal **Detail** pasien, form **Eskalasi Medis**, **Re-assign kader**, paginasi |
-| Manajemen Pasien | Ringkasan per fase, cari/filter, detail pasien, tambah pasien |
-| Manajemen Kader | Daftar kader + kinerja, panel Profile Kader (performa, distribusi ulang), hubungi via WhatsApp, tambah & ubah data kader |
-| Laporan | Grafik tren 6 bulan, distribusi fase, unduh template laporan SITB |
-| Pengaturan | Info faskes (bisa disimpan), koneksi & integrasi, preferensi sistem (toggle), audit log, akun & ganti kata sandi |
+### Tenaga Kesehatan
+
+Seluruh fitur tenaga kesehatan ada di **dashboard web** (folder [`web/`](web/)): login & pilih akses, dashboard dengan live telemetry, intervensi (eskalasi medis, re-assign), manajemen pasien & kader, laporan SITB, pengaturan. Daftar lengkap di [`web/README.md`](web/README.md).
 
 ---
 
@@ -111,23 +122,23 @@ Detail tiap tahap bisa dilihat di tab **Commits** GitHub.
 ## Struktur folder
 
 ```
-src/
-├── App.jsx                 # Daftar semua halaman (routing) + pengaman per peran
+web/                        # Dashboard Faskes (aplikasi terpisah, lihat web/README.md)
+.github/workflows/          # CI: demo dashboard web ke GitHub Pages
+docs/API.md                 # KONTRAK API untuk SEMUA aplikasi (pasien, kader, nakes)
+src/                        # Aplikasi HP (pasien & kader)
+├── App.jsx                 # Daftar semua halaman aplikasi HP (routing) + pengaman per peran
 ├── main.jsx                # Titik masuk aplikasi
 ├── components/             # Komponen yang dipakai ulang
 │   ├── kader/              #   badge status, pemilih tanggal, input foto
-│   └── nakes/              #   layout dashboard (sidebar + header), grafik
 ├── context/AuthContext.jsx # Menyimpan user yang sedang login
 ├── data/
 │   ├── mockData.js         # Data contoh pasien + akun demo
-│   ├── mockKader.js        # Data contoh kader
-│   └── mockNakes.js        # Data contoh dashboard faskes
+│   └── mockKader.js        # Data contoh kader
 ├── pages/
 │   ├── auth/               # Bumper, Perkenalan, Masuk, Daftar, Lupa Sandi, Pilih Peran
 │   ├── akun/               # Menu profil bersama pasien & kader (Profil Saya, Notifikasi, dst.)
 │   ├── pasien/             # Halaman peran Pasien
-│   ├── kader/              # Halaman peran Kader/PMO
-│   └── nakes/              # Halaman dashboard Tenaga Kesehatan
+│   └── kader/              # Halaman peran Kader/PMO
 ├── services/
 │   ├── api.js              # SATU-SATUNYA tempat request ke backend
 │   └── useApi.js           # Hook untuk memanggil API dari halaman
@@ -142,15 +153,15 @@ src/
 Frontend **sudah siap disambungkan**. Yang perlu dilakukan:
 
 1. Baca **[docs/API.md](docs/API.md)**: daftar semua endpoint (Auth, Pasien, Kader, Tenaga Kesehatan), method, contoh JSON request/response, dan ringkasan tabel & logika yang dibutuhkan.
-2. Bentuk data yang diharapkan sama persis dengan isi folder [`src/data/`](src/data/).
-3. **Peran user**: kirim `user.role` (`pasien` | `kader` | `nakes` | `null`) di response login. Frontend mengarahkan user berdasarkan nilai ini.
+2. Bentuk data aplikasi HP sama persis dengan isi folder [`src/data/`](src/data/); bentuk data dashboard web didefinisikan di [`web/src/api/contract.ts`](web/src/api/contract.ts) (contoh isi: [`web/src/api/mock/`](web/src/api/mock/)).
+3. **Peran user**: kirim `user.role` (`pasien` | `kader` | `nakes` | `null`) di response login. Aplikasi HP hanya menerima `pasien`/`kader`; akun `nakes` dipakai di dashboard web (login dengan `portal: "nakes"`).
 4. Untuk mencoba frontend dengan backend:
    ```bash
    cp .env.example .env
    # isi di .env:
    VITE_API_BASE_URL=http://localhost:8000/api
    ```
-   Jalankan ulang `npm run dev`. Semua request sekarang menuju backend, bukan data mock.
+   Jalankan ulang `npm run dev`. Semua request sekarang menuju backend, bukan data mock. Untuk dashboard web, ubah `web/.env` (`VITE_USE_MOCK=false` dan `VITE_API_BASE_URL`).
 5. Aktifkan **CORS** untuk origin `http://localhost:5173`.
 
 Autentikasi memakai **Bearer token**: setelah login/daftar, frontend menyimpan `token` lalu mengirimnya di header `Authorization: Bearer <token>`.
@@ -160,6 +171,9 @@ Yang masih perlu keputusan tim (belum tersambung): login Google, push notificati
 ---
 
 ## Alur kerja Git (untuk anggota tim)
+
+- **Tim aplikasi HP** bekerja di folder `src/` (root); **tim web** bekerja di folder `web/`. Karena terpisah, jarang bentrok.
+- **Perubahan kontrak API** (`docs/API.md`) sebaiknya dibahas bersama: itu satu-satunya titik temu ketiga peran dan backend.
 
 ```bash
 git pull                       # ambil perubahan terbaru dulu
