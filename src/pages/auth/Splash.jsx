@@ -26,7 +26,7 @@ export default function Splash() {
   return (
     <div className="splash" onClick={lanjut} role="button" tabIndex={0} aria-label="Lanjut ke aplikasi" onKeyDown={(e) => e.key === 'Enter' && lanjut()}>
       <div className="splash-main">
-        <img className="logo" src="/logo.svg" alt="" />
+        <img className="logo" src={`${import.meta.env.BASE_URL}logo.svg`} alt="" />
         <h1>TB Mate</h1>
         <p className="tagline">Teman setia menuju sembuh dari TBC</p>
         <ul className="splash-points">
