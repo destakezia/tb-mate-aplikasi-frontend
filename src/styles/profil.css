@@ -54,3 +54,17 @@
 .faq .menu-item { border-bottom: 0; }
 .faq .menu-item b { font-weight: 500; font-size: 12.5px; }
 .faq-a { margin: 0; padding: 0 14px 14px; font-size: 12px; line-height: 1.6; color: var(--text-2); }
+
+/* Mode Privat & Offline */
+.gap-12 { gap: 12px; align-items: flex-start; }
+.notif-preview { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; background: #f3f5f5; }
+.notif-preview small { font-size: 10px; color: var(--muted); }
+.notif-preview div { display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; background: #fff; }
+.notif-preview b { font-size: 12px; }
+.notif-preview span { font-size: 11px; color: var(--text-2); }
+.sync-box { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--primary-soft); }
+.sync-box.off { background: var(--yellow-soft); }
+.sync-box .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+.sync-box.off .dot { background: #d9a400; }
+.sync-box b { display: block; font-size: 12px; }
+.sync-box span { display: block; font-size: 11px; color: var(--text-2); }

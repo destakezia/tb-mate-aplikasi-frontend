@@ -15,7 +15,7 @@ export default function ManajemenPasien() {
   const [fase, setFase] = useState('semua');
   const { data, loading, reload } = useApi(() => nakes.pasien({ q, fase }), [q, fase]);
   const { data: kaderData } = useApi(() => nakes.kader(), []);
-  const [detail, setDetail] = useState(null);
+  const [detailId, setDetailId] = useState(null);
   const [tambah, setTambah] = useState(false);
   const [f, setF] = useState(KOSONG);
   const [err, setErr] = useState('');
@@ -72,7 +72,7 @@ export default function ManajemenPasien() {
                       <b>{p.kepatuhan}%</b>
                     </div>
                   </td>
-                  <td><div className="nk-actions"><button className="nk-btn sm" onClick={() => setDetail(p)}>Detail</button>{p.risiko !== 'normal' && <button className="nk-btn sm danger" onClick={() => setDetail(p)}>Eskalasi</button>}</div></td>
+                  <td><div className="nk-actions"><button className="nk-btn sm" onClick={() => setDetailId(p.id)}>Detail</button>{p.risiko !== 'normal' && <button className="nk-btn sm danger" onClick={() => setDetailId(p.id)}>Eskalasi</button>}</div></td>
                 </tr>
               ))}
             </tbody>
@@ -80,21 +80,7 @@ export default function ManajemenPasien() {
         </div>
       </section>
 
-      <Dialog open={Boolean(detail)} title="Detail Pasien" onClose={() => setDetail(null)} footer={<button className="nk-btn primary" onClick={() => setDetail(null)}>Tutup</button>}>
-        {detail && (
-          <div className="nk-detail">
-            <div className="nk-row left"><span className="nk-av">{inisialSapaan(detail.nama)}</span><div><b>{detail.nama}</b><small>{detail.id} · {detail.usia} tahun</small></div></div>
-            <dl>
-              <dt>Fase</dt><dd>{detail.fase}</dd>
-              <dt>Status</dt><dd><RisikoBadge risiko={detail.risiko} /></dd>
-              <dt>Masalah terakhir</dt><dd>{detail.masalah}</dd>
-              <dt>Kader PMO</dt><dd>{detail.kader} ({detail.wilayah})</dd>
-              <dt>Kepatuhan</dt><dd>{detail.kepatuhan}%</dd>
-              <dt>Sumber data</dt><dd>{detail.sumber}</dd>
-            </dl>
-          </div>
-        )}
-      </Dialog>
+      <DetailPasien id={detailId} onClose={() => setDetailId(null)} />
 
       <Dialog open={tambah} title="Tambah Pasien" onClose={() => setTambah(false)}
         footer={<><button className="nk-btn" onClick={() => setTambah(false)}>Batal</button><button className="nk-btn primary" onClick={simpan}>Simpan pasien</button></>}>
@@ -111,5 +97,67 @@ export default function ManajemenPasien() {
         {err && <p className="error-text">{err}</p>}
       </Dialog>
     </>
+  );
+}
+
+const STATUS_FU = { selesai: ['Selesai', 'nb-green'], dipantau: ['Dipantau', 'nb-yellow'], eskalasi: ['Eskalasi', 'nb-red'] };
+
+/** Detail pasien: data dasar, timeline terapi, riwayat kepatuhan, dan riwayat follow-up. */
+function DetailPasien({ id, onClose }) {
+  const { data: d, loading } = useApi(() => (id ? nakes.pasienDetail(id) : Promise.resolve(null)), [id]);
+  return (
+    <Dialog open={Boolean(id)} title="Detail Pasien" onClose={onClose} footer={<button className="nk-btn primary" onClick={onClose}>Tutup</button>}>
+      {loading || !d ? <div className="nk-empty">Memuat…</div> : (
+        <div className="nk-detail">
+          <div className="nk-row left"><span className="nk-av">{inisialSapaan(d.nama)}</span><div><b>{d.nama}</b><small>{d.id} · {d.usia} tahun</small></div></div>
+          <dl>
+            <dt>Fase</dt><dd>{d.fase}</dd>
+            <dt>Status</dt><dd><RisikoBadge risiko={d.risiko} /></dd>
+            <dt>Masalah terakhir</dt><dd>{d.masalah}</dd>
+            <dt>Kader PMO</dt><dd>{d.kader} ({d.wilayah})</dd>
+            <dt>Kepatuhan</dt><dd>{d.kepatuhan}%</dd>
+            <dt>Sumber data</dt><dd>{d.sumber}</dd>
+          </dl>
+
+          <h3 className="nk-cap">TIMELINE TERAPI</h3>
+          <ol className="nk-tl">
+            {d.timeline.map((t) => (
+              <li key={t.label} className={t.status}>
+                <i aria-hidden="true" />
+                <div><b>{t.label}</b><small>{t.waktu}{t.status === 'berjalan' ? ' · sedang berjalan' : ''}</small></div>
+              </li>
+            ))}
+          </ol>
+
+          <h3 className="nk-cap">RIWAYAT KEPATUHAN</h3>
+          {d.kepatuhanMingguan.length === 0 ? <p className="nk-muted">Belum ada data kepatuhan.</p> : (
+            <div className="nk-weeks">
+              {d.kepatuhanMingguan.map((w) => (
+                <div key={w.minggu}>
+                  <small>{w.minggu}</small>
+                  <div className="nk-bar"><i style={{ width: `${w.persen}%`, background: w.persen < 80 ? '#f0a020' : undefined }} /></div>
+                  <b>{w.persen}%</b>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <h3 className="nk-cap">RIWAYAT FOLLOW-UP</h3>
+          {d.followUp.length === 0 ? <p className="nk-muted">Belum ada follow-up dari kader.</p> : (
+            <ul className="nk-fu">
+              {d.followUp.map((f) => {
+                const [label, cls] = STATUS_FU[f.status] || STATUS_FU.dipantau;
+                return (
+                  <li key={f.id}>
+                    <div className="nk-row"><small>{f.tanggal} · {f.oleh}</small><span className={`nb ${cls}`}>{label}</span></div>
+                    <p>{f.catatan}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+    </Dialog>
   );
 }

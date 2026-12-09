@@ -167,17 +167,28 @@ Response: `{ "ok": true, "streakHari": 4 }`
 
 ### Kesehatan
 
-**GET `/master/keluhan`**: array string, contoh `["Batuk berdahak", "Sesak napas", "Demam"]`
+**GET `/master/keluhan`**: array string, contoh `["Batuk berdahak", "Sesak napas", "Demam kurang dari 3 hari"]`. Daftar lengkapnya ada di `src/utils/triase.js` (`DAFTAR_GEJALA`).
 
 **GET `/pasien/laporan`**: array berisi:
 ```json
 {
   "id": 1, "judul": "Keluhan TB", "tanggal": "7 Agt 2026", "jam": "07.00 WIB",
-  "tingkat": "Berat",
-  "keluhan": ["Mual/muntah"], "catatan": "Rasa mual muncul…", "foto": "https://…/foto.jpg"
+  "tingkat": "Berat", "level": "merah",
+  "penanganan": "Kader & tenaga kesehatan",
+  "alasan": "Tanda bahaya: Batuk bercampur darah",
+  "saran": "Laporanmu sudah diteruskan ke kader pendamping dan tenaga kesehatan…",
+  "keluhan": ["Batuk bercampur darah"], "catatan": "…", "foto": "https://…/foto.jpg"
 }
 ```
-`tingkat`: `"Ringan" | "Sedang" | "Berat"`. Tingkatnya **ditentukan backend**.
+`level`: `"hijau" | "kuning" | "merah"`, ditampilkan sebagai `tingkat` `"Ringan" | "Sedang" | "Berat"`.
+
+**Triase tiga tingkat (wajib dijalankan backend).** Aturannya sama dengan `src/utils/triase.js`, sesuai Laporan Akhir bab 4.4.1:
+- **Merah**: batuk bercampur darah, sesak napas, kulit/mata menguning, urine gelap/feses pucat, ruam/bintik merah di kulit, penglihatan kabur, demam ≥ 3 hari. Diteruskan ke Inbox Urgensi kader (label Darurat) **dan** Daftar Prioritas Intervensi faskes.
+- **Kuning**: mual/muntah, nafsu makan turun, nyeri ulu hati, nyeri sendi, kesemutan, nyeri dada, demam < 3 hari, keringat malam, berat badan turun, benjolan leher. Masuk Inbox Urgensi kader.
+- **Hijau**: batuk berdahak, mudah lelah, urine/keringat oranye (efek rifampisin). Cukup edukasi.
+- Kuning **naik ke merah** bila ada 3 atau lebih sekaligus, atau keluhan yang sama berulang dari laporan sebelumnya.
+
+Frontend menghitung triase yang sama hanya untuk mode mock; di produksi yang dipakai hasil dari backend. Aturan ini perlu divalidasi dokter spesialis paru.
 
 **POST `/pasien/laporan`** (`multipart/form-data`)
 | Field | Tipe | Keterangan |
@@ -244,8 +255,13 @@ Response: satu objek laporan (format sama seperti di atas).
 
 **GET `/akun/preferensi`**
 ```json
-{ "pengingatObat": true, "pengingatKontrol": true, "pesanKader": true, "forum": false, "jamPengingat": "07:00", "suaraAlarm": true, "bahasa": "id" }
+{ "pengingatObat": true, "pengingatKontrol": true, "pesanKader": true, "forum": false, "jamPengingat": "07:00", "suaraAlarm": true, "bahasa": "id",
+  "samarkanNotifikasi": true, "aksesPendamping": true, "modeOffline": true }
 ```
+Menu **Mode Privat & Offline** (pasien):
+- `samarkanNotifikasi`: push notification tidak boleh memuat kata "TB" atau nama obat (contoh judul: "Pengingat harian").
+- `aksesPendamping`: kalau `false`, endpoint kader tidak boleh mengembalikan data pengobatan pasien ini (persetujuan pasien, UU PDP No. 27/2022).
+- `modeOffline`: aplikasi menyimpan konfirmasi obat & laporan di perangkat lalu mengirimnya saat online; backend perlu menerima data dengan waktu kejadian aslinya.
 `bahasa`: `"id" | "jv" | "en"`. Untuk kader, field yang sama dipakai dengan arti: `pengingatObat` = inbox urgensi, `pengingatKontrol` = jadwal kunjungan, `pesanKader` = pesan dari faskes, `forum` = ringkasan mingguan.
 
 **Lupa sandi**: kode verifikasi 6 angka dikirim ke email dan sebaiknya berlaku 10 menit. Mode mock menerima kode 6 angka apa pun.
@@ -264,6 +280,7 @@ Data contoh lengkap: [`src/data/mockKader.js`](../src/data/mockKader.js). Semua 
 | POST | `/kader/tugas` | Buat tugas `{ judul, jam: "HH:mm", lokasi? }` | Buat Tugas |
 | PATCH | `/kader/tugas/:id` | Tandai selesai `{ selesai: true }` | Beranda, Detail Tugas |
 | GET | `/kader/pasien` | Daftar pasien dampingan | Pasien |
+| POST | `/kader/pasien` | Daftarkan pasien baru | Pasien Baru |
 | GET | `/kader/pasien/:id` | Detail + kalender + riwayat minum + keluhan + jadwal faskes + follow-up | Detail Pasien |
 | GET | `/kader/follow-up?q=` | Riwayat follow-up | Riwayat Follow-Up |
 | POST | `/kader/follow-up` | Lapor follow-up (multipart) | Lapor Follow-Up |
@@ -318,7 +335,14 @@ Data contoh lengkap: [`src/data/mockKader.js`](../src/data/mockKader.js). Semua 
 | `tanggal` | string | Contoh `9 Agustus 2026` |
 | `jam` | string | `HH:mm` |
 | `catatan` | string | Wajib |
+| `status` | string | Wajib: `"selesai" \| "dipantau" \| "eskalasi"` |
 | `foto` | file (image/*) | Opsional |
+
+`status: "eskalasi"` meneruskan kasus ke Daftar Prioritas Intervensi faskes (risiko `tinggi`, `catatanKader` = catatan follow-up). Riwayat follow-up mengembalikan field `status` yang sama.
+
+**POST `/kader/pasien`** (kader mendaftarkan pasien baru, JSON):
+`{ nama, nik?, tanggalLahir: "YYYY-MM-DD", gender, telepon, alamat, mulai: "YYYY-MM-DD", fase, persetujuan: true }`.
+Response: objek pasien dampingan baru. Pasien juga harus muncul di `/nakes/pasien` faskes kader tersebut, dan backend mengirim undangan masuk aplikasi ke nomor/email pasien.
 
 **Objek kunjungan** (`GET /kader/kunjungan`)
 ```json
@@ -359,6 +383,7 @@ Data contoh lengkap: [`src/data/mockNakes.js`](../src/data/mockNakes.js). Semua 
 | POST | `/nakes/intervensi/:pasienId/reassign` | Pindah kader `{ kaderId }` | Intervensi |
 | GET | `/nakes/pasien?q=&fase=` | Ringkasan + daftar pasien faskes | Manajemen Pasien |
 | POST | `/nakes/pasien` | Tambah pasien | Manajemen Pasien |
+| GET | `/nakes/pasien/:id` | Detail: timeline terapi, kepatuhan mingguan, riwayat follow-up | Manajemen Pasien (Detail) |
 | GET | `/nakes/kader` | Ringkasan + daftar kader | Manajemen Kader |
 | POST | `/nakes/kader` | Tambah kader `{ nama, wilayah, telepon, email }` | Manajemen Kader |
 | PUT | `/nakes/kader/:id` | Ubah data kader `{ nama, wilayah, telepon, email, status }` | Manajemen Kader (ikon pensil) |
@@ -400,6 +425,16 @@ Data contoh lengkap: [`src/data/mockNakes.js`](../src/data/mockNakes.js). Semua 
 
 **POST `/nakes/pasien`**: `{ nama, nik (16 digit), usia, gender, fase, kaderId, telepon, alamat }`.
 
+**GET `/nakes/pasien/:id`**: objek pasien di atas ditambah:
+```json
+{
+  "timeline": [{ "label": "Fase Intensif (2 bulan)", "waktu": "Mar – Apr 2026", "status": "selesai" }],
+  "kepatuhanMingguan": [{ "minggu": "Minggu 1 Agt", "persen": 68 }],
+  "followUp": [{ "id": 1, "tanggal": "10 Agustus 2026", "oleh": "Bu Rara", "catatan": "…", "status": "dipantau" }]
+}
+```
+`timeline[].status`: `"selesai" | "berjalan" | "menunggu"`.
+
 **Objek kader**
 ```json
 { "id": "K-01", "nama": "Bu Rara", "status": "Kunjungan Rumah", "wilayah": "Wilayah A", "pasien": 18, "bergabung": "Jan 2024", "sukses": 94, "telepon": "6281200000001", "email": "rararahayu@tbmate.id", "bulanAktif": 12, "kunjunganHariIni": 2, "kunjunganSelesai": 2 }
@@ -435,9 +470,12 @@ Data contoh lengkap: [`src/data/mockNakes.js`](../src/data/mockNakes.js). Semua 
 **Logika yang dikerjakan backend:**
 1. Menentukan **peran** user saat login (kolom `role`).
 2. Menghitung **kepatuhan** (%) dan status kalender (`diminum`/`terlewat`).
-3. Menentukan **tingkat keluhan** (Ringan/Sedang/Berat) dan **status pasien** (normal/perhatian/prioritas).
-4. Membuat **inbox urgensi** untuk kader dan **daftar intervensi** untuk faskes (mis. dosis terlewat ≥ 3 hari, keluhan berat).
-5. Membatasi akses: pasien hanya datanya sendiri, kader hanya pasien dampingannya, nakes hanya faskesnya.
+3. Menjalankan **triase tiga tingkat** keluhan (lihat bagian Kesehatan) dan menentukan **status pasien** (normal/perhatian/prioritas).
+4. Membuat **inbox urgensi** untuk kader dan **daftar intervensi** untuk faskes (mis. dosis terlewat berulang, keluhan merah, follow-up berstatus eskalasi).
+5. **Eskalasi berbatas waktu**: kasus yang belum ditindaklanjuti kader sampai batas waktu tingkat triasenya diteruskan otomatis ke faskes.
+6. **Pengingat cadangan** lewat SMS/WhatsApp bila notifikasi aplikasi tidak dibaca; teks notifikasi mengikuti `samarkanNotifikasi`.
+7. **Sinkronisasi offline**, ekspor ke SITB/SATUSEHAT (HL7 FHIR), dan **audit log** setiap akses data pasien.
+8. Membatasi akses: pasien hanya datanya sendiri, kader hanya pasien dampingannya, nakes hanya faskesnya.
 
 **Hal lain:**
 - Upload file (foto, video) memakai `multipart/form-data`. Kembalikan URL file yang bisa dibuka browser.

@@ -9,7 +9,7 @@ import RoleSelect from './pages/auth/RoleSelect.jsx';
 import Kenalan from './pages/auth/Kenalan.jsx';
 import LupaSandi from './pages/auth/LupaSandi.jsx';
 import {
-  ProfilSaya, PengaturanNotifikasi, Bahasa, KeamananAkun, KebijakanPrivasi, Bantuan, WilayahKerja,
+  ProfilSaya, PengaturanNotifikasi, Bahasa, KeamananAkun, KebijakanPrivasi, Bantuan, WilayahKerja, ModePrivat,
 } from './pages/akun/Akun.jsx';
 import KaderLayout from './components/KaderLayout.jsx';
 import KaderBeranda from './pages/kader/KaderBeranda.jsx';
@@ -18,6 +18,7 @@ import { TugasDetail, TugasBaru } from './pages/kader/Tugas.jsx';
 import Panggilan from './pages/kader/Panggilan.jsx';
 import PasienList from './pages/kader/PasienList.jsx';
 import PasienDetail from './pages/kader/PasienDetail.jsx';
+import PasienBaru from './pages/kader/PasienBaru.jsx';
 import { FollowUpForm, FollowUpRiwayat } from './pages/kader/FollowUp.jsx';
 import {
   KunjunganList, KunjunganForm, KunjunganNavigasi, KunjunganRekam, KunjunganHasil, KunjunganRiwayatDetail,
@@ -101,6 +102,7 @@ export default function App() {
             <Route path="tugas/baru" element={<TugasBaru />} />
             <Route path="tugas/:id" element={<TugasDetail />} />
             <Route path="pasien" element={<PasienList />} />
+            <Route path="pasien/baru" element={<PasienBaru />} />
             <Route path="pasien/:id" element={<PasienDetail />} />
             <Route path="follow-up" element={<FollowUpForm />} />
             <Route path="follow-up/riwayat" element={<FollowUpRiwayat />} />
@@ -141,6 +143,7 @@ export default function App() {
             <Route path="profil" element={<Profil />} />
             <Route path="profil/saya" element={<ProfilSaya />} />
             <Route path="profil/notifikasi" element={<PengaturanNotifikasi />} />
+            <Route path="profil/mode-privat" element={<ModePrivat />} />
             <Route path="profil/bahasa" element={<Bahasa />} />
             <Route path="profil/keamanan" element={<KeamananAkun />} />
             <Route path="profil/privasi" element={<KebijakanPrivasi />} />

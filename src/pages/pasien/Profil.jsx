@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { User, Hospital, Bell, Globe, Lock, FileText, ShieldQuestion, ChevronRight, LogOut } from 'lucide-react';
+import { User, Hospital, Bell, Globe, Lock, FileText, ShieldQuestion, ChevronRight, LogOut, EyeOff } from 'lucide-react';
 import Modal from '../../components/Modal.jsx';
 import { profil } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
@@ -12,6 +12,7 @@ const MENU = [
   { Icon: User, title: 'Profil Saya', desc: 'Edit data diri dan kontak', to: '/pasien/profil/saya' },
   { Icon: Hospital, title: 'Pendamping & Faskes', desc: 'Kelola kader dan fasilitas kesehatan', to: '/pasien/dukungan/pendamping' },
   { Icon: Bell, title: 'Pengaturan Notifikasi', desc: 'Atur waktu dan jenis reminder', to: '/pasien/profil/notifikasi' },
+  { Icon: EyeOff, title: 'Mode Privat & Offline', desc: 'Samarkan notifikasi dan simpan data tanpa sinyal', to: '/pasien/profil/mode-privat' },
   { Icon: Globe, title: 'Bahasa', desc: 'Indonesia', to: '/pasien/profil/bahasa' },
   { Icon: Lock, title: 'Keamanan Akun', desc: 'Ubah kata sandi', to: '/pasien/profil/keamanan' },
   { Icon: FileText, title: 'Kebijakan Privasi', desc: 'Cara kami menjaga data kamu', to: '/pasien/profil/privasi' },

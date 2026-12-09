@@ -71,3 +71,11 @@
 
 /* Avatar penulis cerita: ikon orang di lingkaran hijau (sesuai Figma) */
 .avatar.person { background: var(--primary); color: #fff; }
+
+/* Kartu Bantuan Darurat di menu Dukungan */
+.darurat { display: grid; gap: 12px; border: 1px solid var(--red-soft); }
+.darurat-head { display: flex; gap: 12px; align-items: flex-start; }
+.darurat-head .icon-box { background: var(--red-soft); color: var(--red); }
+.darurat-head b { display: block; font-size: 14px; color: var(--red); }
+.darurat-head span { display: block; font-size: 12px; color: var(--text-2); line-height: 1.5; margin-top: 2px; }
+.darurat .btn { display: flex; align-items: center; justify-content: center; gap: 6px; }

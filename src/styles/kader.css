@@ -259,3 +259,18 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .call-actions button.end { background: var(--red); }
 
 .call-guest { font-size: 11px; opacity: .85; }
+
+/* Daftar pasien: tombol daftarkan pasien baru */
+.btn-add-pasien { display: flex; align-items: center; justify-content: center; gap: 6px; }
+/* Persetujuan pasien di form pasien baru */
+.consent { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; line-height: 1.5; color: var(--text-2); }
+.consent input { margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+
+/* Pilihan status kasus di form follow-up */
+.status-kasus { display: grid; gap: 6px; }
+.status-kasus button { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: #fff; }
+.status-kasus b { font-size: 13px; }
+.status-kasus span { font-size: 11px; color: var(--text-2); }
+.status-kasus button.selesai.active { border-color: var(--primary); background: var(--primary-soft); }
+.status-kasus button.dipantau.active { border-color: #d9b100; background: var(--yellow-soft); }
+.status-kasus button.eskalasi.active { border-color: var(--red); background: var(--red-soft); }

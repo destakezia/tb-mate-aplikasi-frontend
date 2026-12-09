@@ -398,3 +398,21 @@ button.nk-stat { cursor: pointer; }
 }
 .nk-detail-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .nk-detail-head h2 { font-size: 17px; }
+
+/* Detail pasien: timeline terapi, kepatuhan mingguan, riwayat follow-up */
+.nk-tl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.nk-tl li { position: relative; display: flex; gap: 10px; padding-bottom: 12px; }
+.nk-tl li:last-child { padding-bottom: 0; }
+.nk-tl li::before { content: ''; position: absolute; left: 5px; top: 14px; bottom: 0; width: 2px; background: var(--border); }
+.nk-tl li:last-child::before { display: none; }
+.nk-tl i { width: 12px; height: 12px; border-radius: 50%; margin-top: 2px; flex-shrink: 0; border: 2px solid var(--border); background: #fff; }
+.nk-tl li.selesai i { background: var(--primary); border-color: var(--primary); }
+.nk-tl li.berjalan i { border-color: var(--primary); }
+.nk-tl b { font-size: 12.5px; }
+.nk-weeks { display: flex; flex-direction: column; gap: 8px; }
+.nk-weeks > div { display: grid; grid-template-columns: 90px 1fr 36px; align-items: center; gap: 10px; }
+.nk-weeks small { margin: 0; }
+.nk-weeks b { font-size: 12px; text-align: right; }
+.nk-fu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.nk-fu li { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.nk-fu p { margin: 6px 0 0; font-size: 12px; color: var(--text-2); line-height: 1.5; }

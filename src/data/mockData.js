@@ -4,6 +4,8 @@
  * Lihat docs/API.md untuk penjelasan tiap field.
  */
 
+import { DAFTAR_GEJALA } from '../utils/triase.js';
+
 export const pasien = {
   id: 'TB-2024-0042',
   nama: 'Alya Putri',
@@ -124,12 +126,8 @@ export const jadwalKontrol = {
   detailLokasi: 'Resepsionis, Lantai 1',
 };
 
-export const daftarKeluhan = [
-  'Batuk berdahak', 'Batuk bercampur darah', 'Sesak napas', 'Nyeri dada saat bernapas/batuk',
-  'Demam', 'Berkeringat dingin dimalam hari', 'Berat badan menurun', 'Mudah lelah',
-  'Benjolan di leher', 'Mual/muntah', 'Nyeri/panas di ulu hati', 'Gatal-gatal/bintik merah di kulit',
-  'Lainnya',
-];
+// Daftar gejala & kelompok triasenya ada di src/utils/triase.js
+export const daftarKeluhan = DAFTAR_GEJALA;
 
 export const laporan = [
   {
@@ -148,7 +146,7 @@ export const laporan = [
     tanggal: '6 Agt 2026',
     jam: '13.00 WIB',
     tingkat: 'Sedang',
-    keluhan: ['Batuk berdahak', 'Nyeri dada saat bernapas/batuk', 'Demam'],
+    keluhan: ['Batuk berdahak', 'Nyeri dada saat bernapas/batuk', 'Demam kurang dari 3 hari'],
     catatan: 'Batuk dahak masih ada terutama saat bangun tidur pagi dan malam hari.',
     foto: null,
   },
@@ -337,6 +335,8 @@ export const akunDemo = [
 export const preferensiAkun = {
   pengingatObat: true, pengingatKontrol: true, pesanKader: true, forum: false,
   jamPengingat: '07:00', suaraAlarm: true, bahasa: 'id',
+  // mode privat & offline
+  samarkanNotifikasi: true, aksesPendamping: true, modeOffline: true,
 };
 
 /** Pertanyaan umum (menu Bantuan & FAQ). */

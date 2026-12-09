@@ -22,3 +22,11 @@
   background: rgba(0,0,0,.55); color: #fff; font-size: 11px;
 }
 .section-label { margin: 14px 0 8px; font-size: 12px; font-weight: 600; }
+
+/* Hasil triase di pop-up Laporan Terkirim */
+.triase-box { margin-top: 12px; padding: 10px 12px; border-radius: 10px; text-align: left; display: grid; gap: 6px; justify-items: start; }
+.triase-box p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--text); }
+.triase-merah { background: var(--red-soft); }
+.triase-kuning { background: var(--yellow-soft); }
+.triase-hijau { background: var(--primary-soft); }
+.triase-box .badge { background: #fff; }

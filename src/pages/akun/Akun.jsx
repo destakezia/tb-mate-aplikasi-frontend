@@ -132,6 +132,67 @@ export function PengaturanNotifikasi() {
   );
 }
 
+/* ---------------- Mode Privat & Offline (pasien) ---------------- */
+export function ModePrivat() {
+  const { data, setData } = useApi(() => akun.preferensi(), []);
+  const [online, setOnline] = useState(navigator.onLine);
+  const [sinkron, setSinkron] = useState(null); // null | 'proses' | 'ok'
+  useEffect(() => {
+    const on = () => setOnline(true);
+    const off = () => setOnline(false);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
+  }, []);
+  if (!data) return <><TopBar title="Mode Privat & Offline" back /><div className="empty">Memuat…</div></>;
+  const ubah = (k, v) => { setData({ ...data, [k]: v }); akun.simpanPreferensi({ [k]: v }); };
+  const sinkronkan = () => { setSinkron('proses'); setTimeout(() => setSinkron('ok'), 900); };
+
+  return (
+    <>
+      <TopBar title="Mode Privat & Offline" back />
+      <div className="content">
+        <section className="card stack">
+          <h2 className="card-title" style={{ margin: 0 }}>Mode Privat</h2>
+          <div className="row-between small gap-12">
+            <div><b>Samarkan notifikasi</b><p className="xs muted" style={{ margin: '2px 0 0' }}>Layar kunci tidak menampilkan kata &quot;TB&quot; maupun nama obat</p></div>
+            <Toggle on={data.samarkanNotifikasi} onChange={(v) => ubah('samarkanNotifikasi', v)} label="Samarkan notifikasi" />
+          </div>
+          <div className="notif-preview" aria-label="Contoh tampilan notifikasi di layar kunci">
+            <small>Contoh di layar kunci</small>
+            {data.samarkanNotifikasi
+              ? <div><b>Pengingat harian</b><span>Saatnya rutinitas pagi kamu · 07.00</span></div>
+              : <div><b>TB Mate</b><span>Waktunya minum Isoniazid + Rifampisin · 07.00</span></div>}
+          </div>
+          <hr className="sep" />
+          <div className="row-between small gap-12">
+            <div><b>Izinkan kader pendamping melihat dataku</b><p className="xs muted" style={{ margin: '2px 0 0' }}>Kepatuhan minum obat, keluhan, dan jadwal kontrol. Bisa kamu cabut kapan saja.</p></div>
+            <Toggle on={data.aksesPendamping} onChange={(v) => ubah('aksesPendamping', v)} label="Akses kader pendamping" />
+          </div>
+          {!data.aksesPendamping && <p className="xs" style={{ margin: 0, color: 'var(--red)' }}>Kader tidak bisa memantau perkembanganmu. Tenaga kesehatan di faskes tetap bisa melihat datamu untuk keperluan pengobatan.</p>}
+        </section>
+        <section className="card stack">
+          <h2 className="card-title" style={{ margin: 0 }}>Mode Offline</h2>
+          <div className="row-between small gap-12">
+            <div><b>Simpan pencatatan saat tidak ada sinyal</b><p className="xs muted" style={{ margin: '2px 0 0' }}>Konfirmasi minum obat dan laporan keluhan disimpan di HP, lalu dikirim otomatis saat sinyal kembali</p></div>
+            <Toggle on={data.modeOffline} onChange={(v) => ubah('modeOffline', v)} label="Mode offline" />
+          </div>
+          <div className={`sync-box ${online ? 'on' : 'off'}`}>
+            <span className="dot" />
+            <div>
+              <b>{online ? 'Terhubung ke internet' : 'Tidak ada koneksi'}</b>
+              <span>{sinkron === 'ok' ? 'Semua data sudah tersinkron' : online ? 'Data akan disinkronkan otomatis' : 'Pencatatan disimpan di HP sementara'}</span>
+            </div>
+          </div>
+          <button className="btn btn-outline" disabled={!online || sinkron === 'proses'} onClick={sinkronkan}>
+            {sinkron === 'proses' ? 'Menyinkronkan…' : 'Sinkronkan sekarang'}
+          </button>
+        </section>
+      </div>
+    </>
+  );
+}
+
 /* ---------------- Bahasa ---------------- */
 const BAHASA = [['id', 'Bahasa Indonesia', 'Indonesia'], ['jv', 'Basa Jawa', 'Jawa'], ['en', 'English', 'Inggris']];
 export const namaBahasa = (kode) => (BAHASA.find((b) => b[0] === kode) || BAHASA[0])[2];

@@ -19,6 +19,12 @@ export default function LaporanCard({ data }) {
           <p>{data.catatan}</p>
         </>
       )}
+      {data.saran && (
+        <>
+          <div className="label">Tindak lanjut · {data.penanganan}</div>
+          <p>{data.saran}</p>
+        </>
+      )}
       {data.foto && (
         <>
           <div className="label">Foto kondisi</div>

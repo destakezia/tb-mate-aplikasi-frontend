@@ -113,5 +113,5 @@ export const hambatanKunjungan = [
 export const profilKader = {
   id: 'KDR-0007', nama: 'Rara Rahayu', peran: 'Kader/PMO', instansi: 'RS Universitas Airlangga',
   telepon: '+62 812-3456-7890', email: 'rararahayu@gmail.com', wilayah: 'Kelurahan Sukolilo, Surabaya',
-  performa: { pasienDampingan: 18, followUpSelesai: 87, bulanAktif: 12, kunjunganBulanIni: 12, targetKunjungan: 16 },
+  performa: { pasienDampingan: 5, followUpSelesai: 87, bulanAktif: 12, kunjunganBulanIni: 12, targetKunjungan: 16 },
 };

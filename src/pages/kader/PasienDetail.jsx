@@ -4,7 +4,7 @@ import { ArrowLeft, Phone, MessageSquare, CalendarDays, MapPin, Clock, Image as 
 import { kader } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import Kalender from '../../components/Kalender.jsx';
-import { TingkatBadge, STATUS_LABEL } from '../../components/kader/Badges.jsx';
+import { TingkatBadge, STATUS_LABEL, StatusKasusBadge } from '../../components/kader/Badges.jsx';
 import { inisial } from '../../utils/tanggal.js';
 
 const TABS = ['Kepatuhan Obat', 'Keluhan TB', 'Jadwal Faskes', 'Follow-up'];
@@ -69,6 +69,7 @@ export default function PasienDetail() {
             <div className="card">
               <h2 className="card-title">Riwayat Minum Obat</h2>
               <div className="stack">
+                {p.riwayatMinum.length === 0 && <div className="empty">Belum ada riwayat minum obat.</div>}
                 {p.riwayatMinum.map((r) => (
                   <div key={r.tanggal} className={`riwayat-row r-${r.status}`}>
                     <b className="small">{r.tanggal}</b>
@@ -80,6 +81,7 @@ export default function PasienDetail() {
           </>
         )}
 
+        {tab === 1 && p.keluhan.length === 0 && <div className="empty">Belum ada laporan keluhan.</div>}
         {tab === 1 && p.keluhan.map((k) => (
           <div key={k.id} className="card">
             <div className="row-between" style={{ alignItems: 'flex-start' }}>
@@ -121,7 +123,7 @@ export default function PasienDetail() {
 
         {tab === 3 && (p.followUp.length === 0 ? <div className="empty">Belum ada laporan follow-up.</div> : p.followUp.map((f) => (
           <div key={f.id} className="card">
-            <div className="field-label" style={{ marginTop: 0 }}>Waktu Follow-Up</div>
+            <div className="row-between"><div className="field-label" style={{ marginTop: 0 }}>Waktu Follow-Up</div><StatusKasusBadge status={f.status} /></div>
             <div className="row-gap small"><Clock size={14} /> {f.jam}</div>
             <div className="row-gap small" style={{ marginTop: 4 }}><CalendarDays size={14} /> {f.tanggal}</div>
             <div className="field-label">Catatan Follow-Up</div>

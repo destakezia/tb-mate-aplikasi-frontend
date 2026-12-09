@@ -7,6 +7,7 @@ import TopBar from '../../components/TopBar.jsx';
 import Modal from '../../components/Modal.jsx';
 import DayPicker from '../../components/kader/DayPicker.jsx';
 import FotoInput from '../../components/kader/FotoInput.jsx';
+import { STATUS_KASUS, StatusKasusBadge } from '../../components/kader/Badges.jsx';
 import { HARI_INI, formatTanggal, inisial } from '../../utils/tanggal.js';
 
 /** Form "Lapor Hasil Follow-Up". ?pasien=ID untuk mengisi pasien otomatis. */
@@ -14,7 +15,7 @@ export function FollowUpForm() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { data: pasien } = useApi(() => kader.pasien(), []);
-  const [f, setF] = useState({ pasienId: params.get('pasien') || '', tanggal: HARI_INI, jam: '08:00', catatan: '', foto: null });
+  const [f, setF] = useState({ pasienId: params.get('pasien') || '', tanggal: HARI_INI, jam: '08:00', catatan: '', status: '', foto: null });
   const [err, setErr] = useState('');
   const [saving, setSaving] = useState(false);
   const [ok, setOk] = useState(false);
@@ -22,7 +23,7 @@ export function FollowUpForm() {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!f.pasienId || !f.catatan.trim()) return setErr('Nama pasien dan catatan follow-up wajib diisi.');
+    if (!f.pasienId || !f.catatan.trim() || !f.status) return setErr('Nama pasien, catatan, dan status kasus wajib diisi.');
     setErr('');
     setSaving(true);
     await kader.kirimFollowUp({ ...f, tanggal: formatTanggal(f.tanggal) });
@@ -67,6 +68,18 @@ export function FollowUpForm() {
           <textarea id="catatan" className="textarea" placeholder="Tambahkan catatan kondisi pasien disini" value={f.catatan} onChange={(e) => setF({ ...f, catatan: e.target.value })} />
         </div>
         <div className="field">
+          <label>Status Kasus<span className="req">*</span></label>
+          <div className="status-kasus" role="radiogroup" aria-label="Status kasus">
+            {STATUS_KASUS.map((s) => (
+              <button key={s.id} type="button" role="radio" aria-checked={f.status === s.id}
+                className={`${s.id} ${f.status === s.id ? 'active' : ''}`} onClick={() => setF({ ...f, status: s.id })}>
+                <b>{s.label}</b><span>{s.desc}</span>
+              </button>
+            ))}
+          </div>
+          {f.status === 'eskalasi' && <p className="xs muted" style={{ margin: 0 }}>Kasus akan diteruskan ke Daftar Prioritas Intervensi faskes. Keputusan klinis tetap di tangan tenaga kesehatan.</p>}
+        </div>
+        <div className="field">
           <label>Foto Kondisi Fisik (Opsional)</label>
           <FotoInput file={f.foto} onChange={(foto) => setF({ ...f, foto })} label="Unggah foto kondisi fisik" />
         </div>
@@ -89,7 +102,7 @@ export function FollowUpForm() {
           </>
         }
       >
-        <p>Laporan follow-up yang kamu buat berhasil tersimpan</p>
+        <p>{f.status === 'eskalasi' ? 'Laporan follow-up tersimpan dan kasus sudah diteruskan ke faskes.' : 'Laporan follow-up yang kamu buat berhasil tersimpan'}</p>
       </Modal>
     </>
   );
@@ -113,7 +126,8 @@ export function FollowUpRiwayat() {
               <div key={f.id} className="card">
                 <div className="row-gap" style={{ alignItems: "flex-start" }}>
                   <span className="avatar">{inisial(f.nama)}</span>
-                  <div><b className="small">{f.nama}</b><div className="xs muted">{f.pasienId}</div></div>
+                  <div style={{ flex: 1 }}><b className="small">{f.nama}</b><div className="xs muted">{f.pasienId}</div></div>
+                  <StatusKasusBadge status={f.status} />
                 </div>
                 <hr className="sep" />
                 <div className="field-label" style={{ marginTop: 0 }}>Waktu Follow-Up</div>

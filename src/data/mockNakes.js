@@ -11,7 +11,7 @@ export const faskes = {
 
 export const ringkasan = {
   pasienAktif: 1092, kepatuhan: 88.4, kepatuhanDelta: 2.1, risikoTinggi: 14, kaderAktif: 48,
-  intensif: 928, lanjutan: 164, ltfu: 42, kasusSukses: 42, rataPasienKader: 15,
+  intensif: 928, lanjutan: 164, ltfu: 42, kasusSukses: 42, rataPasienKader: 6,
   followUpKader: 6,
 };
 
@@ -35,7 +35,7 @@ export const HARI = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 /** risiko: 'tinggi' | 'perhatian' | 'normal' */
 const DATA_INTERVENSI = [
   {
-    id: 'TB-RSUA-092', nama: 'Alya Putri', usia: 22, risiko: 'tinggi', masalah: 'Lewat 6 Dosis Berturut-turut', fase: 'Fase Intensif', kader: 'Bu Rara', wilayah: 'Wilayah A', sumber: 'Mobile App 1-Tap & VDOT Sync', waktu: '2 jam lalu',
+    id: 'TB-RSUA-092', nama: 'Alya Putri', usia: 22, risiko: 'tinggi', masalah: 'Lewat 6 Dosis Berturut-turut', fase: 'Fase Lanjutan', kader: 'Bu Rara', wilayah: 'Wilayah A', sumber: 'Mobile App 1-Tap & VDOT Sync', waktu: '2 jam lalu',
     alamat: 'Jl. Pulau Kapuk, Gang I No 20, Surabaya', telepon: '6281234500042', terakhirDipantau: '4 hari lalu',
     dosisMinggu: [true, true, false, false, false, false, false],
     efekSamping: [{ tanggal: '8 Agt', isi: 'Batuk berdahak disertai darah' }, { tanggal: '6 Agt', isi: 'Mual dan sesak nafas' }],
@@ -78,16 +78,16 @@ export const intervensi = DATA_INTERVENSI.map((p) => ({
 
 export const pasien = intervensi.map((p, i) => ({
   ...p,
-  kepatuhan: [29, 86, 0, 71, 57, 43, 64, 79, 100, 100, 93][i],
+  kepatuhan: [54, 86, 0, 71, 57, 43, 64, 79, 100, 100, 93][i],
 }));
 
 export const kader = [
-  { id: 'K-01', nama: 'Bu Rara', status: 'Kunjungan Rumah', wilayah: 'Wilayah A', pasien: 18, bergabung: 'Jan 2024', sukses: 94, telepon: '6281200000001', email: 'rararahayu@tbmate.id', bulanAktif: 12, kunjunganHariIni: 2, kunjunganSelesai: 2 },
-  { id: 'K-02', nama: 'Pak Dodi', status: 'Aktif Online', wilayah: 'Wilayah B', pasien: 15, bergabung: 'Mar 2024', sukses: 88, telepon: '6281200000002', email: 'dodi@tbmate.id', bulanAktif: 10, kunjunganHariIni: 1, kunjunganSelesai: 0 },
-  { id: 'K-03', nama: 'Bu Sari', inisial: 'SR', status: 'Kunjungan Rumah', wilayah: 'Wilayah C', pasien: 14, bergabung: 'Feb 2024', sukses: 91, telepon: '6281200000003', email: 'sari@tbmate.id', bulanAktif: 11, kunjunganHariIni: 1, kunjunganSelesai: 1 },
-  { id: 'K-04', nama: 'Pak Bima', status: 'Aktif Online', wilayah: 'Wilayah D', pasien: 16, bergabung: 'Jan 2024', sukses: 96, telepon: '6281200000004', email: 'bima@tbmate.id', bulanAktif: 12, kunjunganHariIni: 0, kunjunganSelesai: 0 },
-  { id: 'K-05', nama: 'Bu Rina', inisial: 'RI', status: 'Istirahat', wilayah: 'Wilayah E', pasien: 12, bergabung: 'Apr 2024', sukses: 87, telepon: '6281200000005', email: 'rina@tbmate.id', bulanAktif: 9, kunjunganHariIni: 0, kunjunganSelesai: 0 },
-  { id: 'K-06', nama: 'Bu Yuli', status: 'Aktif Online', wilayah: 'Wilayah A', pasien: 13, bergabung: 'Mei 2024', sukses: 90, telepon: '6281200000006', email: 'yuli@tbmate.id', bulanAktif: 8, kunjunganHariIni: 0, kunjunganSelesai: 0 },
+  { id: 'K-01', nama: 'Bu Rara', status: 'Kunjungan Rumah', wilayah: 'Wilayah A', pasien: 5, bergabung: 'Jan 2024', sukses: 94, telepon: '6281200000001', email: 'rararahayu@tbmate.id', bulanAktif: 12, kunjunganHariIni: 2, kunjunganSelesai: 2 },
+  { id: 'K-02', nama: 'Pak Dodi', status: 'Aktif Online', wilayah: 'Wilayah B', pasien: 7, bergabung: 'Mar 2024', sukses: 88, telepon: '6281200000002', email: 'dodi@tbmate.id', bulanAktif: 10, kunjunganHariIni: 1, kunjunganSelesai: 0 },
+  { id: 'K-03', nama: 'Bu Sari', inisial: 'SR', status: 'Kunjungan Rumah', wilayah: 'Wilayah C', pasien: 6, bergabung: 'Feb 2024', sukses: 91, telepon: '6281200000003', email: 'sari@tbmate.id', bulanAktif: 11, kunjunganHariIni: 1, kunjunganSelesai: 1 },
+  { id: 'K-04', nama: 'Pak Bima', status: 'Aktif Online', wilayah: 'Wilayah D', pasien: 8, bergabung: 'Jan 2024', sukses: 96, telepon: '6281200000004', email: 'bima@tbmate.id', bulanAktif: 12, kunjunganHariIni: 0, kunjunganSelesai: 0 },
+  { id: 'K-05', nama: 'Bu Rina', inisial: 'RI', status: 'Istirahat', wilayah: 'Wilayah E', pasien: 5, bergabung: 'Apr 2024', sukses: 87, telepon: '6281200000005', email: 'rina@tbmate.id', bulanAktif: 9, kunjunganHariIni: 0, kunjunganSelesai: 0 },
+  { id: 'K-06', nama: 'Bu Yuli', status: 'Aktif Online', wilayah: 'Wilayah A', pasien: 6, bergabung: 'Mei 2024', sukses: 90, telepon: '6281200000006', email: 'yuli@tbmate.id', bulanAktif: 8, kunjunganHariIni: 0, kunjunganSelesai: 0 },
 ];
 
 export const ringkasanKader = { total: 48, kunjunganHariIni: 4, rataSukses: 94, tidakAktif: 2 };

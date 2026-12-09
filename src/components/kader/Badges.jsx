@@ -23,3 +23,15 @@ export function TingkatBadge({ tingkat }) {
 }
 
 export const STATUS_LABEL = { prioritas: 'Prioritas Tinggi', perhatian: 'Perlu Perhatian', normal: 'Normal' };
+
+/** Status kasus setelah follow-up (Closed-Loop Care). */
+export const STATUS_KASUS = [
+  { id: 'selesai', label: 'Selesai', cls: 'badge-green', desc: 'Masalah sudah teratasi' },
+  { id: 'dipantau', label: 'Dipantau', cls: 'badge-yellow', desc: 'Masih perlu dipantau kader' },
+  { id: 'eskalasi', label: 'Eskalasi ke Faskes', cls: 'badge-red', desc: 'Butuh evaluasi tenaga kesehatan' },
+];
+
+export function StatusKasusBadge({ status }) {
+  const s = STATUS_KASUS.find((x) => x.id === status);
+  return s ? <span className={`badge ${s.cls}`}>{s.label}</span> : null;
+}

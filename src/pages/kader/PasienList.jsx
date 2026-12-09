@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Phone, ChevronRight, Activity, CalendarCheck } from 'lucide-react';
+import { Search, Phone, ChevronRight, Activity, CalendarCheck, UserPlus } from 'lucide-react';
 import { kader } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import TopBar from '../../components/TopBar.jsx';
@@ -15,6 +15,7 @@ const FILTER = [
 ];
 
 export default function PasienList() {
+  const navigate = useNavigate();
   const { data, loading } = useApi(() => kader.pasien(), []);
   const [q, setQ] = useState('');
   const [f, setF] = useState('semua');
@@ -29,6 +30,9 @@ export default function PasienList() {
           <Search size={16} />
           <input placeholder="Cari nama pasien..." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cari nama pasien" />
         </div>
+        <button className="btn btn-outline btn-add-pasien" onClick={() => navigate('/kader/pasien/baru')}>
+          <UserPlus size={16} /> Daftarkan pasien baru
+        </button>
         <div className="pills scroll-x">
           {FILTER.map(([id, label]) => {
             const n = id === 'semua' ? all.length : all.filter((p) => p.status === id).length;

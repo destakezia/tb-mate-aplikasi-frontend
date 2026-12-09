@@ -22,9 +22,9 @@ export default function LaporKeluhan() {
 
   const submit = async () => {
     setSending(true);
-    await kesehatan.kirimLaporan({ keluhan: pilih, catatan, foto });
+    const hasil = await kesehatan.kirimLaporan({ keluhan: pilih, catatan, foto });
     setSending(false);
-    setSent(true);
+    setSent(hasil);
   };
 
   return (
@@ -33,7 +33,7 @@ export default function LaporKeluhan() {
       <div className="content">
         <section className="card">
           <h2 className="card-title" style={{ marginBottom: 6 }}>Lapor Keluhan TB</h2>
-          <p className="card-sub">Bantu kami memantau perkembangan kesehatanmu. Pilih keluhan terkait TBC yang kamu rasakan dalam 24 jam terakhir</p>
+          <p className="card-sub">Bantu kami memantau perkembangan kesehatanmu. Pilih keluhan terkait TBC yang kamu rasakan dalam 24 jam terakhir. Kamu tidak perlu menilai sendiri seberapa berat keluhannya, sistem akan menilainya.</p>
 
           <div className="section-label">Pilih Keluhan yang Dirasakan Hari Ini</div>
           <div className="chips">
@@ -68,7 +68,7 @@ export default function LaporKeluhan() {
       </div>
 
       <Modal
-        open={sent}
+        open={Boolean(sent)}
         icon={<CircleCheck size={48} color="var(--primary)" strokeWidth={1.6} />}
         title="Laporan Terkirim"
         actions={
@@ -79,6 +79,12 @@ export default function LaporKeluhan() {
         }
       >
         <p>Laporan berhasil terkirim. Data ini membantu kami memantau kesehatanmu</p>
+        {sent?.tingkat && (
+          <div className={`triase-box triase-${sent.level}`}>
+            <span className={`badge badge-tingkat-${sent.tingkat}`}>{sent.tingkat}</span>
+            <p>{sent.saran}</p>
+          </div>
+        )}
       </Modal>
     </>
   );
