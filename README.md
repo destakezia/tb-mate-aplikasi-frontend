@@ -41,6 +41,19 @@ npm run dev          # http://localhost:5173 (jalankan salah satu saja, atau uba
 
 Pintasan dari root: `npm run web:install`, `npm run web:dev`, `npm run web:build`. Aplikasi HP tampil dalam bingkai HP.
 
+### Demo online (GitHub Pages)
+
+Setiap push ke `main`, workflow [`.github/workflows/deploy-web-demo.yml`](.github/workflows/deploy-web-demo.yml) membangun kedua aplikasi (mode mock) menjadi satu situs:
+
+| Alamat | Isi |
+| --- | --- |
+| `https://destakezia.github.io/tb-mate-aplikasi-frontend/` | Aplikasi HP (pasien & kader) |
+| `https://destakezia.github.io/tb-mate-aplikasi-frontend/dashboard/` | Dashboard Faskes (tenaga kesehatan) |
+
+**Sekali saja, oleh pemilik repo:** *Settings → Pages → Build and deployment → Source: GitHub Actions*, lalu jalankan ulang workflow (tab *Actions*). Tanpa ini deploy gagal dengan `Failed to create deployment (status: 404)`.
+
+Versi Pages memakai hash router (alamat seperti `/#/pasien/beranda`) karena hosting statis tidak bisa membuka `/pasien/beranda` secara langsung. Untuk mencoba build yang sama di komputer sendiri: `VITE_BASE=/tb-mate-aplikasi-frontend/ VITE_ROUTER=hash npm run build`.
+
 | Perintah | Fungsi |
 | --- | --- |
 | `npm run dev` | Menjalankan server pengembangan |
@@ -123,7 +136,7 @@ Detail tiap tahap bisa dilihat di tab **Commits** GitHub.
 
 ```
 web/                        # Dashboard Faskes (aplikasi terpisah, lihat web/README.md)
-.github/workflows/          # CI: demo dashboard web ke GitHub Pages
+.github/workflows/          # CI: demo aplikasi HP + dashboard web ke GitHub Pages
 docs/API.md                 # KONTRAK API untuk SEMUA aplikasi (pasien, kader, nakes)
 src/                        # Aplikasi HP (pasien & kader)
 ├── App.jsx                 # Daftar semua halaman aplikasi HP (routing) + pengaman per peran

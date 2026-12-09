@@ -1,12 +1,16 @@
-# Build demo DASHBOARD WEB (folder web/, mode mock, satu file HTML) ke GitHub Pages setiap push ke main
-# yang mengubah isi web/. Aplikasi HP (root repo) tidak ikut ter-deploy di sini.
-# Aktifkan: Settings → Pages → Build and deployment → Source: GitHub Actions
-name: Deploy demo dashboard web ke GitHub Pages
+# Build demo (mode mock, tanpa backend) dan deploy ke GitHub Pages setiap push ke main:
+#   https://<pemilik>.github.io/<repo>/             -> Aplikasi HP (pasien & kader)
+#   https://<pemilik>.github.io/<repo>/dashboard/   -> Dashboard Faskes (tenaga kesehatan)
+#
+# Syarat (SEKALI saja, hanya bisa oleh pemilik/admin repo):
+#   Settings → Pages → Build and deployment → Source: GitHub Actions
+# Tanpa langkah ini job gagal dengan "Get Pages site failed" / "Failed to create deployment (status: 404)".
+name: Deploy demo ke GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/deploy-web-demo.yml']
+    paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
 
 permissions:
@@ -21,22 +25,44 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: web/package-lock.json
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run build:demo
-      - uses: actions/upload-pages-artifact@v3
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+
+      - name: Build aplikasi HP (akar situs)
+        run: |
+          npm ci
+          npm run build
+        env:
+          VITE_BASE: ${{ steps.pages.outputs.base_path }}/
+          VITE_ROUTER: hash
+
+      - name: Build dashboard web (satu file HTML)
+        working-directory: web
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build:demo
+
+      - name: Gabungkan jadi satu situs
+        run: |
+          mkdir -p dist/dashboard
+          cp web/dist-demo/index.html dist/dashboard/index.html
+
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: web/dist-demo
+          path: dist
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -45,4 +71,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
