@@ -13,7 +13,7 @@ import Kalender from '../../components/Kalender.jsx';
 import DayPicker from '../../components/kader/DayPicker.jsx';
 import FotoInput from '../../components/kader/FotoInput.jsx';
 import { StatusBadge } from '../../components/kader/Badges.jsx';
-import { HARI_INI, formatPanjang, formatTanggal, inisial } from '../../utils/tanggal.js';
+import { HARI_INI, NAMA_BULAN, formatPanjang, formatTanggal, inisial } from '../../utils/tanggal.js';
 import MiniMap from './MiniMap.jsx';
 
 const groupBy = (list) =>
@@ -30,7 +30,8 @@ export function KunjunganList() {
   const list = all.filter((k) => k.status === (tab === 'terjadwal' ? 'terjadwal' : 'selesai'))
     .sort((a, b) => (tab === 'terjadwal' ? a.tanggal.localeCompare(b.tanggal) : b.tanggal.localeCompare(a.tanggal)));
   const status = {};
-  all.forEach((k) => { status[Number(k.tanggal.slice(8))] = k.status === 'selesai' ? 'selesai' : 'terjadwal'; });
+  all.filter((k) => k.tanggal.startsWith(HARI_INI.slice(0, 7)))
+    .forEach((k) => { status[Number(k.tanggal.slice(8))] = k.status === 'selesai' ? 'selesai' : 'terjadwal'; });
   status[Number(HARI_INI.slice(8))] = 'hari-ini';
   const groups = groupBy(list);
 
@@ -46,7 +47,7 @@ export function KunjunganList() {
         {tab === 'terjadwal' && (
           <div className="card">
             <h2 className="card-title">Kalender Kunjungan</h2>
-            <Kalender bulan="Agustus" tahun={2026} status={status} legend={[['Selesai', '#9aa5a4'], ['Terjadwal', 'var(--primary)'], ['Hari ini', 'var(--yellow)']]} />
+            <Kalender bulan={NAMA_BULAN[Number(HARI_INI.slice(5, 7)) - 1]} tahun={Number(HARI_INI.slice(0, 4))} status={status} legend={[['Selesai', '#9aa5a4'], ['Terjadwal', 'var(--primary)'], ['Hari ini', 'var(--yellow)']]} />
             <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={() => navigate('/kader/kunjungan/baru')}>
               Tambah kunjungan baru
             </button>
@@ -219,8 +220,8 @@ export function KunjunganNavigasi() {
         <b>Kunjungan ke {k.nama}</b>
         <div className="xs muted row-gap" style={{ gap: 3 }}><MapPin size={11} /> {k.alamat}</div>
         <div className="grid2">
-          <button className={`mode ${mode === "motor" ? "active" : ""}`} onClick={() => setMode("motor")}><span><Bike size={14} /> Motor</span><b>{k.waktuMotor || "5 Menit"}</b><small>{k.jarak}</small></button>
-          <button className={`mode ${mode === "jalan" ? "active" : ""}`} onClick={() => setMode("jalan")}><span><Footprints size={14} /> Jalan kaki</span><b>{k.waktuJalan || "18 Menit"}</b><small>{k.jarak}</small></button>
+          <button className={`mode ${mode === "motor" ? "active" : ""}`} onClick={() => setMode("motor")}><span><Bike size={14} /> Motor</span><b>{k.waktuMotor || "-"}</b><small>{k.jarak}</small></button>
+          <button className={`mode ${mode === "jalan" ? "active" : ""}`} onClick={() => setMode("jalan")}><span><Footprints size={14} /> Jalan kaki</span><b>{k.waktuJalan || "-"}</b><small>{k.jarak}</small></button>
         </div>
         <div className="xs muted row-gap" style={{ gap: 3 }}><Clock size={11} /> Jadwal {k.jam} WIB</div>
         <div className="grid2">

@@ -1,5 +1,8 @@
-/** Helper tanggal. Data contoh mengikuti Figma: bulan Agustus 2026, "hari ini" = 9 Agustus 2026. */
-export const HARI_INI = '2026-08-09';
+/** Helper tanggal. Mode mock mengikuti data contoh Figma: "hari ini" = 9 Agustus 2026.
+ *  Mode API (VITE_API_BASE_URL diisi) memakai tanggal sungguhan menurut WIB, sama dengan backend. */
+const MOCK = !import.meta.env.VITE_API_BASE_URL;
+const hariIniWib = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+export const HARI_INI = MOCK ? '2026-08-09' : hariIniWib();
 
 export const HARI_PENDEK = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 export const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];

@@ -10,6 +10,14 @@ import { useAuth } from '@/context/AuthContext'
 import { env } from '@/lib/env'
 import { getErrorMessage } from '@/lib/utils'
 import type { NakesSettings } from '@/types'
+import type { Tone } from '@/lib/constants'
+
+/** Status integrasi dari backend: hijau bila tersambung, kuning bila belum. */
+function toneIntegrasi(status: string): Tone {
+  if (/belum|tidak|gagal|offline|putus/i.test(status)) return 'warn'
+  if (/online|terhubung|tersambung|aktif/i.test(status)) return 'ok'
+  return 'neutral'
+}
 
 export default function SettingsPage() {
   const { data, isLoading } = useSettings()
@@ -63,7 +71,7 @@ export default function SettingsPage() {
                   {data.integrasi.map((i) => (
                     <li key={i.nama} className="flex items-center justify-between py-3 text-sm">
                       <span className="font-medium">{i.nama}</span>
-                      <Badge tone="ok">{i.status}</Badge>
+                      <Badge tone={toneIntegrasi(i.status)}>{i.status}</Badge>
                     </li>
                   ))}
                 </ul>
