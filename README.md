@@ -52,6 +52,8 @@ Setiap push ke `main`, workflow [`.github/workflows/deploy-web-demo.yml`](.githu
 
 **Sekali saja, oleh pemilik repo:** *Settings → Pages → Build and deployment → Source: GitHub Actions*, lalu jalankan ulang workflow (tab *Actions*). Tanpa ini deploy gagal dengan `Failed to create deployment (status: 404)`.
 
+Repo ini **private**. Di akun GitHub gratis, Pages hanya bisa untuk repo public; untuk repo private pemilik butuh GitHub Pro/Team. Pilihannya: upgrade akun, jadikan repo public, atau deploy ke hosting lain (mis. Vercel/Netlify) dengan perintah build yang sama seperti di workflow. Situs Pages selalu bisa dibuka publik walaupun repo-nya private, jadi demo ini memakai data contoh (mock) saja.
+
 Versi Pages memakai hash router (alamat seperti `/#/pasien/beranda`) karena hosting statis tidak bisa membuka `/pasien/beranda` secara langsung. Untuk mencoba build yang sama di komputer sendiri: `VITE_BASE=/tb-mate-aplikasi-frontend/ VITE_ROUTER=hash npm run build`.
 
 | Perintah | Fungsi |

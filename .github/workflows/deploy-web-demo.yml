@@ -5,6 +5,7 @@
 # Syarat (SEKALI saja, hanya bisa oleh pemilik/admin repo):
 #   Settings → Pages → Build and deployment → Source: GitHub Actions
 # Tanpa langkah ini job gagal dengan "Get Pages site failed" / "Failed to create deployment (status: 404)".
+# Repo private: Pages hanya tersedia bila pemilik memakai GitHub Pro/Team (akun gratis: repo harus public).
 name: Deploy demo ke GitHub Pages
 
 on:
