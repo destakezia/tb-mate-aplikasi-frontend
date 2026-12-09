@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import TopBar from '../../components/TopBar.jsx';
 import JadwalObat from '../../components/JadwalObat.jsx';
-import { pengobatan } from '../../services/api.js';
+import { USE_MOCK, pengobatan } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import '../../styles/pengobatan.css';
 import '../../styles/beranda.css';
 
 export default function KalenderDetail() {
   const { data, loading } = useApi(() => pengobatan.detailKepatuhan(), []);
-  const [tgl, setTgl] = useState('05');
+  const [pilihan, setTgl] = useState(null);
+  // mock: tanggal contoh Figma; backend: hari ini (kolom paling kanan)
+  const tgl = pilihan ?? (USE_MOCK ? '05' : data?.hari?.at(-1)?.tgl);
 
   return (
     <>

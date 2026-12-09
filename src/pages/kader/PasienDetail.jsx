@@ -52,6 +52,14 @@ export default function PasienDetail() {
       </div>
 
       <div className="content">
+        {p.aksesDibatasi && (
+          <div className="card" role="status" style={{ borderLeft: '4px solid var(--yellow)' }}>
+            <b>Akses data dibatasi</b>
+            <p className="xs" style={{ marginTop: 4 }}>
+              {p.keteranganAkses || 'Pasien membatasi akses data pengobatan untuk pendamping.'} Kepatuhan dan keluhan tidak ditampilkan.
+            </p>
+          </div>
+        )}
         {tab === 0 && (
           <>
             <div className="card">
