@@ -30,6 +30,3 @@ export const infoHari = (iso) => {
 export const inisial = (nama = '') =>
   nama.replace(/^(dr\.|bu|pak)\s+/i, '').split(' ').filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase();
 
-/** Inisial 2 huruf termasuk sapaan, dipakai di dashboard nakes (mis. "Bu Rara" -> "BR", "dr. Ratna" -> "DR"). */
-export const inisialSapaan = (nama = '') =>
-  nama.split(' ').filter(Boolean).slice(0, 2).map((s) => s[0]).join('').toUpperCase();

@@ -84,14 +84,14 @@ Frontend **tidak** menebak peran sendiri. Peran diambil dari `user.role` di resp
 | --- | --- | --- |
 | `"pasien"` | `/pasien/beranda` | Aplikasi pasien |
 | `"kader"` | `/kader/beranda` | Aplikasi kader/PMO |
-| `"nakes"` | `/nakes/pilih-akses` lalu `/nakes/dashboard` | Dashboard web faskes |
+| `"nakes"` | **Ditolak di aplikasi HP** (pesan: pakai Dashboard Faskes). Dashboard web ([`web/`](../web/)) mengarahkan ke Pilih Akses lalu Dashboard | Dashboard web faskes |
 | `null` | `/pilih-peran` | Akun baru, belum memilih peran |
 
 Jadi backend cukup menyimpan kolom `role` di tabel user. Akun `nakes` **dibuat oleh admin faskes** (tidak bisa dipilih sendiri di halaman Pilih Peran).
 
-Saat login dari halaman dashboard, frontend mengirim `"portal": "nakes"`. Jika akun bukan `nakes`, balas status `403` dengan `{ "message": "Akun ini bukan akun tenaga kesehatan." }`.
+Saat login dari dashboard web, frontend mengirim `"portal": "nakes"`. Jika akun bukan `nakes`, balas status `403` dengan `{ "message": "Akun ini bukan akun tenaga kesehatan." }`.
 
-Akun demo yang dipakai mode mock (sandi `tbmate123`): `alyaputri@gmail.com` (pasien), `rararahayu@gmail.com` (kader), `ratnaindah@gmail.com` (nakes). Sebaiknya backend memakai akun seed yang sama supaya mudah dites.
+Akun demo yang dipakai mode mock (sandi `tbmate123`): `alyaputri@gmail.com` (pasien), `rararahayu@gmail.com` (kader), `ratnaindah@gmail.com` (nakes, hanya untuk dashboard web). Sebaiknya backend memakai akun seed yang sama supaya mudah dites.
 
 Pesan error yang diharapkan: `401` "Kata sandi salah.", `404` "Email belum terdaftar. Silakan daftar terlebih dahulu.", `409` (register) "Email sudah terdaftar. Silakan masuk."
 
@@ -373,7 +373,7 @@ Setelah dicatat, `status` menjadi `"selesai"` dan `hasil` berisi `{ "kondisi": "
 
 ## Tenaga Kesehatan (Dashboard web)
 
-Data contoh lengkap: [`src/data/mockNakes.js`](../src/data/mockNakes.js). Semua endpoint butuh token user ber-role `nakes`, dan data dibatasi ke **faskes milik user tersebut**.
+Dashboard ini adalah aplikasi web terpisah di folder [`web/`](../web/) (bukan bagian aplikasi HP). Data contoh lengkap: [`web/src/api/mock/`](../web/src/api/mock/); bentuk JSON-nya didefinisikan di [`web/src/api/contract.ts`](../web/src/api/contract.ts). Semua endpoint butuh token user ber-role `nakes`, dan data dibatasi ke **faskes milik user tersebut**.
 
 | Method | Endpoint | Fungsi | Halaman |
 | --- | --- | --- | --- |
@@ -452,6 +452,35 @@ Data contoh lengkap: [`src/data/mockNakes.js`](../src/data/mockNakes.js). Semua 
   "auditLog": [ { "waktu": "9 Agt 2026 08:12", "user": "dr. Ratna Indah", "aksi": "Eskalasi medis pasien TB-RSUA-882" } ]
 }
 ```
+
+### Tambahan opsional untuk UI web (aman diabaikan backend)
+
+Dashboard web memakai field/endpoint tambahan berikut supaya tampilannya selengkap Figma. Semuanya **opsional**: kalau tidak ada, UI memakai nilai bawaan (lihat `web/src/api/mappers.ts`) atau menyembunyikan bagian terkait.
+
+| Di mana | Tambahan | Dipakai untuk |
+| --- | --- | --- |
+| Objek intervensi/pasien | `kaderId`, `gender` (`L`/`P`), `triase` (`merah`/`kuning`/`hijau`), `dibuatPada` & `batasWaktu` (ISO), `status` (`baru`/`ditangani_kader`/`dieskalasi`/`selesai`), `jenisTb` (`SO`/`RO`), `hariKe`, `totalHari`, `hasil`, `konfirmasiTerakhir` | Filter per kader, label "Lewat batas", progres terapi |
+| `GET /nakes/pasien/:id` | `nik` (dimasking), `mulai`, `akhirFaseIntensif`, `kontrolBerikutnya`, `faktorRisiko[]`, `alasanPrioritas[]`, `regimen[{obat,dosis,waktu}]`, `statistik{diminum,terlewat,beruntun}`, `persetujuanKader`, `laporanKeluhan[{id,waktu,gejala[],triase,catatan,ditanganiOleh,status}]`, `followUp[].metode` | Halaman Detail Pasien |
+| `GET /nakes/pasien?kaderId=` | filter pasien per kader | Panel Profil Kader & Distribusi Ulang |
+| `GET /nakes/pasien/:id/kepatuhan?bulan=YYYY-MM` | `[{ tanggal, status: "diminum"\|"terlambat"\|"terlewat"\|"belum", dikonfirmasiPada, metode }]` | Kalender kepatuhan |
+| `GET /nakes/kader/:id/laporan?periode=YYYY-MM` | **File** laporan kinerja kader | Tombol "Laporan" di Profil Kader |
+| Objek kader | `bergabungPada` (ISO), `followUpSelesai`, `followUpTertunda`, `kunjunganBulanIni{selesai,target}` | Grafik beban kerja, panel profil |
+| `GET /nakes/dashboard` | `ringkasan.terakhirSinkron` (ISO), `telemetri[].dibuatPada`, `telemetri[].verifikasi{terverifikasi,catatan}` | Pill "Sinkron … menit lalu", pratinjau Video VDOT |
+| `GET /nakes/laporan?periode=YYYY-MM` | `ringkasan` = `{ kepatuhan, kepatuhanDelta, ltfu, kohortAktif, intensifPersen, kasusSukses, intensif, lanjutan }`, `tren` sama bentuknya dengan `tren` di dashboard | Halaman Laporan |
+| `GET /nakes/pasien` | `ringkasan` = `{ total, intensif, lanjutan, risikoLtfu }` | Kartu ringkasan Manajemen Pasien |
+| `GET /nakes/kader` | `ringkasan` = `{ total, kunjunganHariIni, rataSukses, tidakAktif }` | Kartu ringkasan Manajemen Kader |
+| `POST /nakes/intervensi/:pasienId/eskalasi` | body juga memuat `urgensi` (`segera`/`terjadwal`), `jadwal` (ISO), `dokter` | Form Eskalasi Medis |
+| `POST /nakes/intervensi/:pasienId/reassign` | body juga memuat `alasan` | Modal Re-assign |
+| `POST /nakes/sitb/impor` | menerima `multipart/form-data` (`file`); response boleh memuat `diperbarui`, `dilewati`, `galat[{baris,pesan}]` | Modal Import SITB |
+| `GET /nakes/laporan/:templateId/unduh` | query `format=xlsx\|pdf\|csv` | Pilihan format unduhan |
+
+Catatan bentuk respons:
+- Respons boleh dibungkus `{ "data": ... }` **hanya bila itu satu-satunya key**. `GET /nakes/pasien` dan `GET /nakes/kader` yang berbentuk `{ "ringkasan": {…}, "data": […] }` dikirim apa adanya.
+- `GET /nakes/intervensi` boleh berupa array langsung atau `{ "data": [...] }`. Filter lanjutan, pengurutan, dan paginasi tabel dilakukan di sisi web.
+- Notifikasi (lonceng di header web) dibentuk dari `telemetri` bertipe `efek`/`dosis`; status "sudah dibaca" disimpan di browser, jadi **tidak ada endpoint notifikasi** untuk web.
+- Panel kiri halaman login web memakai angka statis, jadi **tidak ada endpoint statistik publik**.
+- Logout hanya membuang token di klien (tidak ada endpoint).
+- Ubah profil & ganti sandi di Pengaturan web memakai `PUT /akun/profil` (`{ nama, jabatan, email }`) dan `PUT /auth/sandi` (`{ lama, baru }`) yang sama dengan aplikasi HP.
 
 ---
 

@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/* ===== Design tokens TB Mate — disamakan dengan export Figma (palet Tailwind v4) ===== */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "DM Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Teal brand (sidebar, tombol utama) */
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #a7e3dc;
+  --color-brand-300: #6fd0c5;
+  --color-brand-400: #3db3a8;
+  --color-brand-500: #21968e;
+  --color-brand-600: #1c837c;
+  --color-brand-700: #176d67;
+  --color-brand-800: #145853;
+  --color-brand-900: #0f4440;
+
+  /* Aksen cyan untuk filter pill aktif & label sidebar */
+  --color-accent-300: #67e8f9;
+  --color-accent-500: #04a7bf;
+  --color-accent-600: #0891a8;
+
+  --color-canvas: #f0f7fa;
+  --color-ink: #1d293d;      /* slate-800 */
+  --color-muted: #62748e;    /* slate-500 */
+  --color-line: #e2e8f0;     /* slate-200 */
+
+  /* Status (red / amber / emerald / blue Tailwind v4) */
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #ffe2e2;
+  --color-danger-200: #ffc9c9;
+  --color-danger-500: #fb2c36;
+  --color-danger-600: #e7000b;
+  --color-danger-700: #c10007;
+
+  --color-warn-50: #fefce8;
+  --color-warn-100: #fef3c6;
+  --color-warn-200: #fee685;
+  --color-warn-500: #fe9a00;
+  --color-warn-600: #e17100;
+  --color-warn-700: #bb4d00;
+
+  --color-ok-50: #ecfdf5;
+  --color-ok-100: #d0fae5;
+  --color-ok-200: #a4f4cf;
+  --color-ok-500: #00bc7d;
+  --color-ok-600: #009966;
+  --color-ok-700: #007a55;
+
+  --color-info-50: #eff6ff;
+  --color-info-100: #dbeafe;
+  --color-info-200: #bedbff;
+  --color-info-500: #2b7fff;
+  --color-info-600: #155dfc;
+  --color-info-700: #1447e6;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 14px rgb(15 23 42 / 0.05);
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-canvas text-ink antialiased;
+}
+
+* { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-slate-100 bg-white shadow-[var(--shadow-card)]; }
+  .focus-ring { @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-1; }
+  .input {
+    @apply w-full rounded-xl border border-line bg-slate-50 px-4 py-2.5 text-sm text-ink placeholder:text-slate-400
+      focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100 disabled:opacity-60;
+  }
+  .label { @apply mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600; }
+  .th { @apply bg-slate-50 px-4 py-3.5 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-muted; }
+  .td { @apply px-4 py-4 align-middle text-sm; }
+  .h-display { font-family: var(--font-display); }
+  .id-mono { @apply font-mono text-[11px] tracking-wide text-slate-400; }
+}
+
+@keyframes pulse-dot { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+.animate-pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
