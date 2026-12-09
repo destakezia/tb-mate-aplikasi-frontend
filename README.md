@@ -41,6 +41,12 @@ npm run dev          # http://localhost:5173 (jalankan salah satu saja, atau uba
 
 Pintasan dari root: `npm run web:install`, `npm run web:dev`, `npm run web:build`. Aplikasi HP tampil dalam bingkai HP.
 
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run dev` | Menjalankan server pengembangan |
+| `npm run build` | Membuat versi produksi di folder `dist/` |
+| `npm run preview` | Menjalankan hasil build |
+
 ### Demo online (GitHub Pages)
 
 Setiap push ke `main`, workflow [`.github/workflows/deploy-web-demo.yml`](.github/workflows/deploy-web-demo.yml) membangun kedua aplikasi (mode mock) menjadi satu situs:
@@ -55,12 +61,6 @@ Setiap push ke `main`, workflow [`.github/workflows/deploy-web-demo.yml`](.githu
 Repo ini **private**. Di akun GitHub gratis, Pages hanya bisa untuk repo public; untuk repo private pemilik butuh GitHub Pro/Team. Pilihannya: upgrade akun, jadikan repo public, atau deploy ke hosting lain (mis. Vercel/Netlify) dengan perintah build yang sama seperti di workflow. Situs Pages selalu bisa dibuka publik walaupun repo-nya private, jadi demo ini memakai data contoh (mock) saja.
 
 Versi Pages memakai hash router (alamat seperti `/#/pasien/beranda`) karena hosting statis tidak bisa membuka `/pasien/beranda` secara langsung. Untuk mencoba build yang sama di komputer sendiri: `VITE_BASE=/tb-mate-aplikasi-frontend/ VITE_ROUTER=hash npm run build`.
-
-| Perintah | Fungsi |
-| --- | --- |
-| `npm run dev` | Menjalankan server pengembangan |
-| `npm run build` | Membuat versi produksi di folder `dist/` |
-| `npm run preview` | Menjalankan hasil build |
 
 ### Akun untuk mencoba
 
