@@ -188,7 +188,7 @@ export function toSymptoms(o: PasienDetailObj): SymptomReport[] {
     symptoms: l.gejala,
     triage: l.triase,
     note: l.catatan ?? null,
-    photoUrl: null,
+    photoUrl: l.foto ?? null,
     handledBy: l.ditanganiOleh ?? null,
     status: l.status,
   }))

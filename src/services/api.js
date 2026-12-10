@@ -14,6 +14,7 @@
 import * as mock from '../data/mockData.js';
 import { triase } from '../utils/triase.js';
 import * as mk from '../data/mockKader.js';
+import { kecilkanFoto, keDataUrl } from '../utils/fotoProfil.js';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || '';
 export const USE_MOCK = !BASE_URL;
@@ -141,13 +142,52 @@ export const auth = {
   },
 };
 
-// ---------------- AKUN (menu profil: data diri, notifikasi, bahasa, FAQ) ----------------
+// ---------------- AKUN (menu profil: data diri, foto, notifikasi, bahasa, FAQ) ----------------
 const PREF_KEY = 'tbmate_preferensi';
+
+/* Mode mock: foto profil disimpan per email di localStorage (data URL kecil). '' = foto dihapus. */
+const FOTO_KEY = 'tbmate_foto_profil';
+const emailAktif = () => {
+  try { return JSON.parse(localStorage.getItem('tbmate_user') || '{}').email || 'demo'; } catch { return 'demo'; }
+};
+const fotoMockSemua = () => {
+  try { return JSON.parse(localStorage.getItem(FOTO_KEY) || '{}'); } catch { return {}; }
+};
+const simpanFotoMock = (foto) => {
+  try {
+    localStorage.setItem(FOTO_KEY, JSON.stringify({ ...fotoMockSemua(), [emailAktif()]: foto }));
+  } catch {
+    throw new Error('Penyimpanan browser penuh. Coba foto lain.');
+  }
+};
+/** Terapkan foto pilihan pengguna (mode mock) ke objek profil. */
+const denganFotoMock = (obj) => {
+  const foto = fotoMockSemua()[emailAktif()];
+  return foto === undefined ? obj : { ...obj, foto: foto || null };
+};
 const prefAkun = () => ({ ...mock.preferensiAkun, ...JSON.parse(localStorage.getItem(PREF_KEY) || '{}') });
 
 export const akun = {
   /** Ubah data diri. data: { nama, telepon, alamat, tanggalLahir, gender } */
   ubahProfil: (data) => (USE_MOCK ? delay({ ok: true, ...data }, 400) : request('/akun/profil', { method: 'PUT', body: data })),
+  /** Ganti foto profil (dikecilkan dulu di HP). Response: user dengan `foto` = URL baru. */
+  gantiFoto: async (file) => {
+    const kecil = await kecilkanFoto(file);
+    if (USE_MOCK) {
+      const foto = await keDataUrl(kecil);
+      simpanFotoMock(foto);
+      return delay({ foto }, 400);
+    }
+    const fd = new FormData();
+    fd.append('foto', kecil);
+    return request('/akun/foto', { method: 'POST', body: fd, isForm: true });
+  },
+  /** Hapus foto profil; aplikasi kembali menampilkan huruf depan nama. */
+  hapusFoto: () => {
+    if (!USE_MOCK) return request('/akun/foto', { method: 'DELETE' });
+    simpanFotoMock('');
+    return delay({ foto: null }, 300);
+  },
   /** { pengingatObat, pengingatKontrol, pesanKader, forum, jamPengingat, suaraAlarm, bahasa, samarkanNotifikasi, aksesPendamping, modeOffline } */
   preferensi: () => (USE_MOCK ? delay(prefAkun()) : request('/akun/preferensi')),
   simpanPreferensi: (data) => {
@@ -275,7 +315,7 @@ export const dukungan = {
 // ---------------- PROFIL ----------------
 export const profil = {
   get: () =>
-    USE_MOCK ? delay({ ...mock.pasien, statistik: mock.statistikKepatuhan }) : request('/pasien/profil'),
+    USE_MOCK ? delay(denganFotoMock({ ...mock.pasien, statistik: mock.statistikKepatuhan })) : request('/pasien/profil'),
 };
 
 // ================================================================
@@ -439,5 +479,5 @@ export const kader = {
 
   hambatan: () => (USE_MOCK ? delay(mk.hambatanKunjungan) : request('/master/hambatan-kunjungan')),
 
-  profil: () => (USE_MOCK ? delay({ ...mk.profilKader, performa: { ...mk.profilKader.performa, pasienDampingan: kaderState.pasien.length } }) : request('/kader/profil')),
+  profil: () => (USE_MOCK ? delay(denganFotoMock({ ...mk.profilKader, performa: { ...mk.profilKader.performa, pasienDampingan: kaderState.pasien.length } })) : request('/kader/profil')),
 };

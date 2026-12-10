@@ -29,7 +29,7 @@ export default function ProfilKader() {
   return (
     <>
       <section className="profile-hero">
-        <span className="photo">{p.nama[0]}</span>
+        <span className="photo">{p.foto ? <img src={p.foto} alt="" /> : p.nama[0]}</span>
         <div>
           <h1>{p.nama}</h1>
           <div className="id">{p.peran}</div>

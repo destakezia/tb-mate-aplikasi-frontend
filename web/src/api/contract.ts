@@ -69,6 +69,7 @@ export interface PasienDetailObj extends PasienObj {
     gejala: string[]
     triase: 'merah' | 'kuning' | 'hijau'
     catatan?: string | null
+    foto?: string | null // URL foto kondisi (bertanda tangan, berlaku terbatas)
     ditanganiOleh?: string | null
     status: 'baru' | 'ditinjau' | 'selesai'
   }[]

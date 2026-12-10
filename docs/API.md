@@ -50,6 +50,8 @@ Contoh isi data lengkap ada di [`src/data/mockData.js`](../src/data/mockData.js)
 | POST | `/auth/lupa-sandi/reset` | Simpan sandi baru `{ resetToken, password }` | Lupa Sandi |
 | PUT | `/auth/sandi` | Ganti sandi saat login `{ lama, baru }` | Keamanan Akun, Pengaturan dashboard |
 | PUT | `/akun/profil` | Ubah data diri `{ nama, telepon, alamat, tanggalLahir, gender }` | Profil Saya |
+| POST | `/akun/foto` | Ganti foto profil (`multipart/form-data`, field `foto`, JPG/PNG/WEBP) → user dengan `foto` = URL baru | Profil Saya, Pengaturan dashboard |
+| DELETE | `/akun/foto` | Hapus foto profil → user dengan `foto: null` | Profil Saya, Pengaturan dashboard |
 | GET | `/akun/preferensi` | Preferensi notifikasi & bahasa | Pengaturan Notifikasi, Bahasa |
 | PUT | `/akun/preferensi` | Simpan preferensi (sebagian field) | Pengaturan Notifikasi, Bahasa |
 | GET | `/master/faq` | Daftar pertanyaan umum `[{ q, a }]` | Bantuan & FAQ |
@@ -461,7 +463,7 @@ Dashboard web memakai field/endpoint tambahan berikut supaya tampilannya selengk
 | Di mana | Tambahan | Dipakai untuk |
 | --- | --- | --- |
 | Objek intervensi/pasien | `kaderId`, `gender` (`L`/`P`), `triase` (`merah`/`kuning`/`hijau`), `dibuatPada` & `batasWaktu` (ISO), `status` (`baru`/`ditangani_kader`/`dieskalasi`/`selesai`), `jenisTb` (`SO`/`RO`), `hariKe`, `totalHari`, `hasil`, `konfirmasiTerakhir` | Filter per kader, label "Lewat batas", progres terapi |
-| `GET /nakes/pasien/:id` | `nik` (dimasking), `mulai`, `akhirFaseIntensif`, `kontrolBerikutnya`, `faktorRisiko[]`, `alasanPrioritas[]`, `regimen[{obat,dosis,waktu}]`, `statistik{diminum,terlewat,beruntun}`, `persetujuanKader`, `laporanKeluhan[{id,waktu,gejala[],triase,catatan,ditanganiOleh,status}]`, `followUp[].metode` | Halaman Detail Pasien |
+| `GET /nakes/pasien/:id` | `nik` (dimasking), `mulai`, `akhirFaseIntensif`, `kontrolBerikutnya`, `faktorRisiko[]`, `alasanPrioritas[]`, `regimen[{obat,dosis,waktu}]`, `statistik{diminum,terlewat,beruntun}`, `persetujuanKader`, `laporanKeluhan[{id,waktu,gejala[],triase,catatan,foto,ditanganiOleh,status}]`, `followUp[].metode` | Halaman Detail Pasien |
 | `GET /nakes/pasien?kaderId=` | filter pasien per kader | Panel Profil Kader & Distribusi Ulang |
 | `GET /nakes/pasien/:id/kepatuhan?bulan=YYYY-MM` | `[{ tanggal, status: "diminum"\|"terlambat"\|"terlewat"\|"belum", dikonfirmasiPada, metode }]` | Kalender kepatuhan |
 | `GET /nakes/kader/:id/laporan?periode=YYYY-MM` | **File** laporan kinerja kader | Tombol "Laporan" di Profil Kader |

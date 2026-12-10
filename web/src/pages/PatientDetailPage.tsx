@@ -230,6 +230,11 @@ function SymptomReports({ id }: { id: string }) {
               </div>
               <p className="mt-1.5 text-sm font-semibold">{r.symptoms.join(', ')}</p>
               {r.note && <p className="mt-0.5 text-xs text-ink/70">“{r.note}”</p>}
+              {r.photoUrl && (
+                <a href={r.photoUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block" title="Buka foto ukuran penuh">
+                  <img src={r.photoUrl} alt={`Foto kondisi: ${r.symptoms.join(', ')}`} loading="lazy" className="h-28 max-w-full rounded-lg border border-line object-cover" />
+                </a>
+              )}
               <p className="mt-1 text-[11px] text-muted">Ditangani: {r.handledBy ?? '—'} · {TRIAGE[r.triage].desc}</p>
             </div>
           </div>
