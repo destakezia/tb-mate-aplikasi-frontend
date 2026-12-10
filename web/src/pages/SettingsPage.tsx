@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { toast } from 'sonner'
 import { useMutation } from '@tanstack/react-query'
-import { BellRing, Building2, KeyRound, LogOut, Plug, Save, ScrollText, UserRound } from 'lucide-react'
+import { BellRing, Building2, Camera, KeyRound, LogOut, Plug, Save, ScrollText, UserRound } from 'lucide-react'
 import { Avatar, Badge, Button, Card, Field, Input, Skeleton, Toggle } from '@/components/ui'
 import { PageHeader } from '@/components/shared'
 import { useSettings, useUpdateFaskes, useUpdatePreferensi } from '@/hooks/queries'
@@ -121,6 +121,16 @@ function ProfileSection() {
   const [form, setForm] = useState({ name: user?.name ?? '', title: user?.title ?? '', email: user?.email ?? '' })
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirm: '' })
   const profile = useMutation({ mutationFn: settingsApi.updateProfile, onSuccess: (u) => (setUser(u), toast.success('Profil diperbarui')), onError: (e) => toast.error(getErrorMessage(e)) })
+  const fileInput = useRef<HTMLInputElement>(null)
+  const avatar = useMutation({ mutationFn: settingsApi.uploadAvatar, onSuccess: (u) => (setUser(u), toast.success('Foto profil diperbarui')), onError: (e) => toast.error(getErrorMessage(e)) })
+  const removeAvatar = useMutation({ mutationFn: settingsApi.removeAvatar, onSuccess: (u) => (setUser(u), toast.success('Foto profil dihapus')), onError: (e) => toast.error(getErrorMessage(e)) })
+  const pickAvatar = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) return void toast.error('Pilih berkas gambar (JPG/PNG).')
+    avatar.mutate(file)
+  }
   const password = useMutation({
     mutationFn: settingsApi.changePassword,
     onSuccess: () => (setPw({ currentPassword: '', newPassword: '', confirm: '' }), toast.success('Kata sandi diubah')),
@@ -136,6 +146,17 @@ function ProfileSection() {
           <div>
             <div className="font-bold">{user.name}</div>
             <div className="text-xs text-muted">{user.title} · {user.facility.name}</div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <input ref={fileInput} type="file" accept="image/*" hidden onChange={pickAvatar} />
+              <Button variant="outline-brand" size="xs" icon={<Camera className="size-3.5" />} loading={avatar.isPending} disabled={removeAvatar.isPending} onClick={() => fileInput.current?.click()}>
+                {user.avatarUrl ? 'Ganti foto' : 'Tambah foto'}
+              </Button>
+              {user.avatarUrl && (
+                <Button variant="soft-danger" size="xs" loading={removeAvatar.isPending} disabled={avatar.isPending} onClick={() => removeAvatar.mutate()}>
+                  Hapus foto
+                </Button>
+              )}
+            </div>
           </div>
         </div>
         <div className="mt-5 space-y-4">

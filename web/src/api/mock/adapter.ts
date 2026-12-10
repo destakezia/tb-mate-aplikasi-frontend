@@ -96,7 +96,7 @@ const userObj = (): UserObj => ({
   jabatan: currentUser.title,
   faskes: currentUser.facility.name,
   faskesLengkap: currentUser.facility.fullName ?? undefined,
-  foto: null,
+  foto: currentUser.avatarUrl ?? null,
 })
 route('POST', '/auth/login', ({ body }) => {
   const errors: Record<string, string> = {}
@@ -112,6 +112,16 @@ route('PUT', '/akun/profil', ({ body }) => {
   if (body?.nama) currentUser.name = body.nama
   if (body?.jabatan) currentUser.title = body.jabatan
   if (body?.email) currentUser.email = body.email
+  return { data: userObj() }
+})
+route('POST', '/akun/foto', ({ body }) => {
+  const file = body instanceof FormData ? body.get('foto') : null
+  if (!(file instanceof Blob)) throw new MockHttpError(422, 'Pilih foto terlebih dahulu.', { foto: 'Wajib diisi' })
+  currentUser.avatarUrl = URL.createObjectURL(file) // data contoh: hilang saat halaman dimuat ulang
+  return { data: userObj() }
+})
+route('DELETE', '/akun/foto', () => {
+  currentUser.avatarUrl = null
   return { data: userObj() }
 })
 route('PUT', '/auth/sandi', ({ body }) => {

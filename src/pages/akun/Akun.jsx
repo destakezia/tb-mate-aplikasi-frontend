@@ -3,9 +3,9 @@
  * Profil Saya, Pengaturan Notifikasi, Bahasa, Keamanan Akun, Kebijakan Privasi, Bantuan & FAQ, Wilayah Kerja (kader).
  * Desain mengikuti pola kartu & form yang sudah ada di Figma (TopBar putih, kartu, tombol hijau).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CircleCheck, ChevronDown, MapPin, Phone, Building2, Users, MessageCircle, Mail, Check } from 'lucide-react';
+import { Camera, CircleCheck, ChevronDown, MapPin, Phone, Building2, Users, MessageCircle, Mail, Check } from 'lucide-react';
 import { akun, auth, profil, kader } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -29,6 +29,56 @@ function Toggle({ on, onChange, label }) {
   );
 }
 
+/* ---------------- Foto profil (ganti / hapus) ---------------- */
+function FotoProfil({ foto, nama, keterangan, onChange, onError }) {
+  const { updateUser } = useAuth();
+  const input = useRef(null);
+  const [busy, setBusy] = useState('');
+
+  const jalankan = async (jenis, aksi) => {
+    setBusy(jenis);
+    onError('');
+    try {
+      const res = await aksi();
+      onChange(res.foto || null);
+      updateUser({ foto: res.foto || null });
+    } catch (e) {
+      onError(e.message || 'Foto gagal disimpan.');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  const pilih = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return onError('Pilih berkas gambar (JPG/PNG).');
+    jalankan('unggah', () => akun.gantiFoto(file));
+  };
+
+  return (
+    <div className="profile-photo">
+      <button type="button" className="avatar-edit" onClick={() => input.current?.click()} disabled={!!busy} aria-label="Ganti foto profil">
+        <span className="avatar">{foto ? <img src={foto} alt="" /> : (nama[0] || '?')}</span>
+        <span className="cam"><Camera size={14} /></span>
+      </button>
+      <input ref={input} type="file" accept="image/*" hidden onChange={pilih} />
+      <div className="photo-actions">
+        <button type="button" className="link-btn" onClick={() => input.current?.click()} disabled={!!busy}>
+          {busy === 'unggah' ? 'Mengunggah…' : foto ? 'Ganti foto' : 'Tambah foto'}
+        </button>
+        {foto && (
+          <button type="button" className="link-btn danger" onClick={() => jalankan('hapus', akun.hapusFoto)} disabled={!!busy}>
+            {busy === 'hapus' ? 'Menghapus…' : 'Hapus'}
+          </button>
+        )}
+      </div>
+      <small className="muted">{keterangan}</small>
+    </div>
+  );
+}
+
 /* ---------------- Profil Saya ---------------- */
 export function ProfilSaya() {
   const navigate = useNavigate();
@@ -39,6 +89,11 @@ export function ProfilSaya() {
   const [err, setErr] = useState('');
   const [saving, setSaving] = useState(false);
   const [ok, setOk] = useState(false);
+  const [foto, setFoto] = useState(null);
+
+  useEffect(() => {
+    if (data) setFoto(data.foto || null);
+  }, [data]);
 
   useEffect(() => {
     if (data) setF({ nama: user?.nama || data.nama, telepon: data.telepon || '', alamat: data.alamat || data.wilayah || '', tanggalLahir: data.tanggalLahir || '', gender: data.gender || '' });
@@ -63,10 +118,7 @@ export function ProfilSaya() {
     <>
       <TopBar title="Profil Saya" back />
       <form className="content" onSubmit={simpan} noValidate>
-        <div className="profile-photo">
-          <span className="avatar">{data.foto ? <img src={data.foto} alt="" /> : (f.nama[0] || '?')}</span>
-          <small className="muted">{isKader ? data.peran : `ID Pasien: ${data.id}`}</small>
-        </div>
+        <FotoProfil foto={foto} nama={f.nama} keterangan={isKader ? data.peran : `ID Pasien: ${data.id}`} onChange={setFoto} onError={setErr} />
         <div className="card form-card">
           <div className="field"><label htmlFor="p-nama">Nama Lengkap<span className="req">*</span></label><input id="p-nama" className="input" value={f.nama} onChange={set('nama')} /></div>
           <div className="field"><label htmlFor="p-email">Email</label><input id="p-email" className="input" value={user?.email || data.email} disabled /></div>

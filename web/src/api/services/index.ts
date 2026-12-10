@@ -8,6 +8,7 @@
  */
 import { addMonths, format, parseISO } from 'date-fns'
 import { cleanParams, http } from '@/api/client'
+import { shrinkImage } from '@/lib/image'
 import {
   kaderStatusToLabel,
   parseRelative,
@@ -330,6 +331,14 @@ export const settingsApi = {
     await send<unknown>('put', '/akun/profil', { nama: b.name, jabatan: b.title, email: b.email })
     return authApi.me()
   },
+  /** POST /akun/foto (multipart `foto`) — foto profil, endpoint bersama dengan aplikasi HP */
+  uploadAvatar: async (file: File): Promise<User> => {
+    const fd = new FormData()
+    fd.append('foto', await shrinkImage(file))
+    return toUser(await send<UserObj>('post', '/akun/foto', fd))
+  },
+  /** DELETE /akun/foto — kembali ke inisial nama */
+  removeAvatar: async (): Promise<User> => toUser(body<UserObj>((await http.delete('/akun/foto')).data)),
   /** PUT /auth/sandi  { lama, baru } */
   changePassword: (b: { currentPassword: string; newPassword: string }) => send<unknown>('put', '/auth/sandi', { lama: b.currentPassword, baru: b.newPassword }),
 }
