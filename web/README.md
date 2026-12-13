@@ -87,7 +87,7 @@ src/
 
 ## GitHub & deploy
 
-Workflow `../.github/workflows/deploy-web-demo.yml` otomatis membangun **demo** (mode mock) ke GitHub Pages setiap push ke `main`: dashboard ini tampil di `https://<pemilik>.github.io/<repo>/dashboard/`, aplikasi HP di akar situs. Pemilik repo perlu mengaktifkannya sekali di *Settings → Pages → Source: GitHub Actions*. Demo memakai hash router, jadi tidak perlu pengaturan server.
+Workflow `../.github/workflows/deploy-web-demo.yml` otomatis membangun dashboard ke GitHub Pages setiap push ke `main`, terhubung ke backend online (`env.TB_MATE_API` di workflow; kosong = mode mock): dashboard ini tampil di `https://<pemilik>.github.io/<repo>/dashboard/`, aplikasi HP di akar situs. Pemilik repo perlu mengaktifkannya sekali di *Settings → Pages → Source: GitHub Actions*. Demo memakai hash router, jadi tidak perlu pengaturan server.
 
 ### Untuk temanmu (backend)
 
