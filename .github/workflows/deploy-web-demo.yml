@@ -1,4 +1,4 @@
-# Build demo (mode mock, tanpa backend) dan deploy ke GitHub Pages setiap push ke main:
+# Build kedua aplikasi (terhubung ke backend online TB_MATE_API) dan deploy ke GitHub Pages setiap push ke main:
 #   https://<pemilik>.github.io/<repo>/             -> Aplikasi HP (pasien & kader)
 #   https://<pemilik>.github.io/<repo>/dashboard/   -> Dashboard Faskes (tenaga kesehatan)
 #
@@ -13,6 +13,10 @@ on:
     branches: [main]
     paths-ignore: ['**.md', 'docs/**']
   workflow_dispatch:
+
+# Backend online (Vercel). Kosongkan ("") untuk kembali ke data contoh (mock) tanpa backend.
+env:
+  TB_MATE_API: https://tb-mate-api.vercel.app
 
 permissions:
   contents: read
@@ -47,6 +51,7 @@ jobs:
         env:
           VITE_BASE: ${{ steps.pages.outputs.base_path }}/
           VITE_ROUTER: hash
+          VITE_API_BASE_URL: ${{ env.TB_MATE_API && format('{0}/api', env.TB_MATE_API) || '' }}
 
       - name: Build dashboard web (satu file HTML)
         working-directory: web
@@ -54,6 +59,9 @@ jobs:
           npm ci
           npm run typecheck
           npm run build:demo
+        env:
+          VITE_USE_MOCK: ${{ env.TB_MATE_API && 'false' || 'true' }}
+          VITE_API_BASE_URL: ${{ env.TB_MATE_API && format('{0}/api/v1', env.TB_MATE_API) || '' }}
 
       - name: Gabungkan jadi satu situs
         run: |
