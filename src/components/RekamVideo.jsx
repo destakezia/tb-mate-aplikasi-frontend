@@ -29,6 +29,22 @@ const mmss = (d) => `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`;
 const matikan = (stream) => stream?.getTracks().forEach((t) => t.stop());
 
 /**
+ * Track suara untuk direkam; kosong bila suara tidak bisa dipakai.
+ * Perekam browser baru menulis video setelah data suara mengalir: mikrofon yang telat menyala menghilangkan awal
+ * video, dan yang macet menghilangkan hampir semuanya. Karena itu mikrofon dicampur sumber hening yang selalu mengalir.
+ */
+async function alirkanSuara(kamera, konteks) {
+  const tujuan = konteks.createMediaStreamDestination();
+  const hening = konteks.createConstantSource();
+  hening.offset.value = 0;
+  hening.connect(tujuan);
+  hening.start();
+  konteks.createMediaStreamSource(kamera).connect(tujuan);
+  await Promise.race([konteks.resume(), new Promise((r) => { setTimeout(r, 1000); })]);
+  return konteks.state === 'running' ? tujuan.stream.getAudioTracks() : [];
+}
+
+/**
  * Layar kamera untuk merekam video minum obat langsung di aplikasi, dengan suara bila mikrofon diizinkan.
  * onSelesai(file) = hasil rekaman, onUnggah = tombol unggah berkas bila kamera tidak bisa dipakai.
  */
@@ -46,6 +62,8 @@ export default function RekamVideo({ onSelesai, onTutup, onUnggah }) {
   useEffect(() => {
     let batal = false;
     let kamera = null;
+    let konteks = null;
+    let rekaman = null; // video dari kamera + suara yang sudah dicampur
     terbuka.current = true;
     const video = { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } };
     const buka = (audio) => navigator.mediaDevices.getUserMedia({ audio, video });
@@ -54,16 +72,32 @@ export default function RekamVideo({ onSelesai, onTutup, onUnggah }) {
         if (batal) throw e;
         return buka(false); // mikrofon tidak ada atau tidak diizinkan: tetap bisa merekam tanpa suara
       })
-      .then((s) => {
-        if (batal) return matikan(s); // layar sudah ditutup sebelum izin diberikan
+      .then(async (s) => {
+        if (batal) {
+          matikan(s); // layar sudah ditutup sebelum izin diberikan
+          return;
+        }
         kamera = s;
-        return setStream(s);
+        let suara = [];
+        if (s.getAudioTracks().length) {
+          try {
+            konteks = new AudioContext();
+            suara = await alirkanSuara(s, konteks);
+          } catch {
+            suara = []; // tetap bisa merekam tanpa suara
+          }
+        }
+        if (batal) return;
+        rekaman = new MediaStream([...s.getVideoTracks(), ...suara]);
+        setStream(rekaman);
       })
       .catch((e) => !batal && setGalat(PESAN[e.name] || PESAN_LAIN));
     return () => {
       batal = true;
       terbuka.current = false;
       matikan(kamera);
+      matikan(rekaman);
+      konteks?.close();
       setStream(null);
     };
   }, [percobaan]);
