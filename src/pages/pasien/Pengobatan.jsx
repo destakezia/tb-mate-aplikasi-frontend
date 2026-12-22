@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Camera, Pill, AlertCircle, Hospital, CalendarCheck } from 'lucide-react';
+import { Camera, Pill, AlertCircle, Hospital, CalendarCheck, Upload } from 'lucide-react';
 import TopBar from '../../components/TopBar.jsx';
 import Kalender from '../../components/Kalender.jsx';
 import Modal from '../../components/Modal.jsx';
+import VideoRecorder from '../../components/VideoRecorder.jsx';
 import { pengobatan } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import '../../styles/pengobatan.css';
@@ -13,25 +14,39 @@ export default function Pengobatan() {
   const { data, loading, reload } = useApi(() => pengobatan.get(), []);
   const [video, setVideo] = useState(null);
   const [videoUrl, setVideoUrl] = useState(null);
+  const [rekamAktif, setRekamAktif] = useState(false);
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
   const [sukses, setSukses] = useState(null);
 
   useEffect(() => () => videoUrl && URL.revokeObjectURL(videoUrl), [videoUrl]);
 
-  const pilihVideo = (e) => {
-    const f = e.target.files?.[0];
+  const simpanVideo = (f) => {
     if (!f) return;
+    setError('');
     setVideo(f);
     setVideoUrl(URL.createObjectURL(f));
+    setRekamAktif(false);
+  };
+
+  const pilihVideo = (e) => {
+    simpanVideo(e.target.files?.[0]);
+    e.target.value = '';
   };
 
   const konfirmasi = async () => {
+    setError('');
     setSending(true);
-    const res = await pengobatan.konfirmasiMinum(video);
-    setSending(false);
-    setSukses(res.streakHari);
-    setVideo(null);
-    setVideoUrl(null);
+    try {
+      const res = await pengobatan.konfirmasiMinum(video);
+      setSukses(res.streakHari);
+      setVideo(null);
+      setVideoUrl(null);
+    } catch (err) {
+      setError(err?.message || 'Gagal mengirim video konfirmasi. Silakan coba lagi.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -56,13 +71,24 @@ export default function Pengobatan() {
                   <video src={videoUrl} controls playsInline />
                   <button className="remove" onClick={() => { setVideo(null); setVideoUrl(null); }}>Hapus</button>
                 </div>
+              ) : rekamAktif ? (
+                <VideoRecorder onRecorded={simpanVideo} onCancel={() => setRekamAktif(false)} />
               ) : (
-                <label className="upload-box">
-                  <Camera size={20} />
-                  Ambil video minum obat
-                  <input type="file" accept="video/*" capture="user" onChange={pilihVideo} />
-                </label>
+                <>
+                  <button type="button" className="upload-box upload-box-btn" onClick={() => { setError(''); setRekamAktif(true); }}>
+                    <Camera size={20} />
+                    Ambil video minum obat
+                    <small>Rekam langsung lewat kamera</small>
+                  </button>
+                  <label className="upload-alt">
+                    <Upload size={13} />
+                    Atau pilih video dari galeri / kamera HP
+                    <input type="file" accept="video/*" capture="user" onChange={pilihVideo} />
+                  </label>
+                </>
               )}
+
+              {error && <p className="pengobatan-error">{error}</p>}
 
               {!data.konfirmasi.sudahKonfirmasi && (
                 <button className="btn btn-primary" disabled={!video || sending} onClick={konfirmasi}>
