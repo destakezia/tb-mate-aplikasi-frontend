@@ -4,9 +4,13 @@ import { Camera, Pill, AlertCircle, Hospital, CalendarCheck } from 'lucide-react
 import TopBar from '../../components/TopBar.jsx';
 import Kalender from '../../components/Kalender.jsx';
 import Modal from '../../components/Modal.jsx';
+import RekamVideo from '../../components/RekamVideo.jsx';
 import { pengobatan } from '../../services/api.js';
 import useApi from '../../services/useApi.js';
 import '../../styles/pengobatan.css';
+
+// Kamera di dalam aplikasi butuh HTTPS atau localhost; selain itu dipakai kamera bawaan / pilih berkas
+const BISA_REKAM = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 
 export default function Pengobatan() {
   const navigate = useNavigate();
@@ -15,23 +19,37 @@ export default function Pengobatan() {
   const [videoUrl, setVideoUrl] = useState(null);
   const [sending, setSending] = useState(false);
   const [sukses, setSukses] = useState(null);
+  const [rekam, setRekam] = useState(false);
+  const [gagal, setGagal] = useState('');
 
   useEffect(() => () => videoUrl && URL.revokeObjectURL(videoUrl), [videoUrl]);
 
-  const pilihVideo = (e) => {
-    const f = e.target.files?.[0];
+  const pakaiVideo = (f) => {
     if (!f) return;
+    setRekam(false);
+    setGagal('');
     setVideo(f);
     setVideoUrl(URL.createObjectURL(f));
   };
+  const pilihVideo = (e) => pakaiVideo(e.target.files?.[0]);
 
   const konfirmasi = async () => {
     setSending(true);
-    const res = await pengobatan.konfirmasiMinum(video);
-    setSending(false);
-    setSukses(res.streakHari);
-    setVideo(null);
-    setVideoUrl(null);
+    setGagal('');
+    try {
+      const res = await pengobatan.konfirmasiMinum(video);
+      setSukses(res.streakHari);
+      setVideo(null);
+      setVideoUrl(null);
+    } catch (err) {
+      // TypeError = tidak ada jawaban: koneksi putus, atau berkas unggahan ditolak hosting karena terlalu besar
+      const putus = video.size > 4 * 1024 * 1024
+        ? 'Video terlalu besar untuk dikirim. Rekam langsung di aplikasi supaya ukurannya kecil.'
+        : 'Video gagal dikirim. Periksa koneksi internet, lalu coba lagi.';
+      setGagal(err instanceof TypeError ? putus : err.message);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -54,8 +72,19 @@ export default function Pengobatan() {
               ) : videoUrl ? (
                 <div className="video-preview">
                   <video src={videoUrl} controls playsInline />
-                  <button className="remove" onClick={() => { setVideo(null); setVideoUrl(null); }}>Hapus</button>
+                  <button className="remove" onClick={() => { setVideo(null); setVideoUrl(null); setGagal(''); }}>Hapus</button>
                 </div>
+              ) : BISA_REKAM ? (
+                <>
+                  <button type="button" className="upload-box" onClick={() => setRekam(true)}>
+                    <Camera size={20} />
+                    Ambil video minum obat
+                  </button>
+                  <label className="upload-lain">
+                    atau unggah video
+                    <input type="file" accept="video/*" capture="user" onChange={pilihVideo} />
+                  </label>
+                </>
               ) : (
                 <label className="upload-box">
                   <Camera size={20} />
@@ -64,6 +93,7 @@ export default function Pengobatan() {
                 </label>
               )}
 
+              {gagal && <p className="error-text" role="alert">{gagal}</p>}
               {!data.konfirmasi.sudahKonfirmasi && (
                 <button className="btn btn-primary" disabled={!video || sending} onClick={konfirmasi}>
                   {sending ? 'Mengirim…' : 'Sudah minum obat'}
@@ -105,6 +135,8 @@ export default function Pengobatan() {
           </>
         )}
       </div>
+
+      {rekam && <RekamVideo onSelesai={pakaiVideo} onUnggah={pilihVideo} onTutup={() => setRekam(false)} />}
 
       <Modal
         open={sukses !== null}

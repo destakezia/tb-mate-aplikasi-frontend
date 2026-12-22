@@ -92,7 +92,7 @@ Saat dijalankan lokal tanpa backend (`VITE_API_BASE_URL` kosong), aplikasi memak
 | Menu | Fitur |
 | --- | --- |
 | Beranda | Cek kondisi harian (+ pop-up sesuai kondisi), reminder dosis, alarm minum obat, progres pengobatan, jadwal obat hari ini, notifikasi |
-| Pengobatan | Konfirmasi minum obat dengan video, kalender kepatuhan + detail per hari, jadwal kontrol & ambil obat |
+| Pengobatan | Konfirmasi minum obat dengan video yang direkam langsung di aplikasi (atau diunggah), kalender kepatuhan + detail per hari, jadwal kontrol & ambil obat |
 | Kesehatan | Lapor keluhan TB + foto, riwayat laporan, kontak faskes |
 | Dukungan | Pusat edukasi & artikel, forum peer support (baca, posting anonim), pendamping saya |
 | Profil | Statistik kepatuhan, **Profil Saya** (edit data diri), Pengaturan Notifikasi, Bahasa, Keamanan Akun (ganti sandi), Kebijakan Privasi, Bantuan & FAQ, keluar akun, Asisten TB (chatbot) |

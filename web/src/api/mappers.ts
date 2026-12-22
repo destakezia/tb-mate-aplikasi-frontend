@@ -277,7 +277,7 @@ export function toActivity(t: TelemetriObj): ActivityEvent {
     message: t.isi,
     at: t.dibuatPada ?? parseRelative(t.waktu),
     status: t.status ?? 'baru',
-    mediaUrl: t.video ? 'video' : null,
+    mediaUrl: t.videoUrl ?? null,
     verification: t.verifikasi ? { verified: t.verifikasi.terverifikasi, note: t.verifikasi.catatan } : null,
   }
 }

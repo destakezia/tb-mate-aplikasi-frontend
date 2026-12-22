@@ -153,7 +153,7 @@ Pesan error yang diharapkan: `401` "Kata sandi salah.", `404` "Email belum terda
 **POST `/pasien/konfirmasi-minum-obat`** (`multipart/form-data`)
 | Field | Tipe | Keterangan |
 | --- | --- | --- |
-| `video` | file (video/*) | Rekaman pasien meminum obat |
+| `video` | file (video/*) | Rekaman pasien meminum obat. Aplikasi merekam MP4 (atau WebM) dengan suara bila mikrofon diizinkan, paling lama 1 menit dan di bawah 4 MB |
 
 Response: `{ "ok": true, "streakHari": 4 }`
 
@@ -408,7 +408,7 @@ Dashboard ini adalah aplikasi web terpisah di folder [`web/`](../web/) (bukan ba
   "bebanKader": [ "…objek kader…" ]
 }
 ```
-`telemetri[].tipe`: `"vdot" | "efek" | "dosis" | "sync" | "verif"`; `status`: `"terverifikasi" | "diteruskan" | "tersinkron" | null`; `video: true` menampilkan tombol **Lihat** (pratinjau Video VDOT). Filter "Dosis Terlewat" = `tipe: "dosis"`, "Efek Samping" = `tipe: "efek"`. Idealnya feed ini real-time (WebSocket/SSE); untuk awal cukup di-polling.
+`telemetri[].tipe`: `"vdot" | "efek" | "dosis" | "sync" | "verif"`; `status`: `"terverifikasi" | "diteruskan" | "tersinkron" | null`; `video: true` menampilkan tombol **Lihat** (pratinjau Video VDOT) dan disertai `videoUrl` (alamat berkas yang bisa diputar browser). Filter "Dosis Terlewat" = `tipe: "dosis"`, "Efek Samping" = `tipe: "efek"`. Idealnya feed ini real-time (WebSocket/SSE); untuk awal cukup di-polling.
 
 **Objek intervensi / pasien faskes**
 ```json
