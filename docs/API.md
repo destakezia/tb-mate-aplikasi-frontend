@@ -153,7 +153,7 @@ Pesan error yang diharapkan: `401` "Kata sandi salah.", `404` "Email belum terda
 **POST `/pasien/konfirmasi-minum-obat`** (`multipart/form-data`)
 | Field | Tipe | Keterangan |
 | --- | --- | --- |
-| `video` | file (video/*) | Rekaman pasien meminum obat |
+| `video` | file (video/*) | Rekaman pasien meminum obat. Aplikasi merekam MP4 (atau WebM) tanpa suara, paling lama 1 menit dan di bawah 4 MB |
 
 Response: `{ "ok": true, "streakHari": 4 }`
 
