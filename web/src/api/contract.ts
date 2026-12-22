@@ -113,6 +113,7 @@ export interface TelemetriObj {
   waktu: string
   status: 'terverifikasi' | 'diteruskan' | 'tersinkron' | null
   video?: boolean
+  videoUrl?: string // ada bila video: true
   // ---- tambahan opsional ----
   dibuatPada?: string // ISO
   verifikasi?: { terverifikasi: boolean; catatan: string }

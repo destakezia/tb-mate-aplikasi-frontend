@@ -408,7 +408,7 @@ Dashboard ini adalah aplikasi web terpisah di folder [`web/`](../web/) (bukan ba
   "bebanKader": [ "…objek kader…" ]
 }
 ```
-`telemetri[].tipe`: `"vdot" | "efek" | "dosis" | "sync" | "verif"`; `status`: `"terverifikasi" | "diteruskan" | "tersinkron" | null`; `video: true` menampilkan tombol **Lihat** (pratinjau Video VDOT). Filter "Dosis Terlewat" = `tipe: "dosis"`, "Efek Samping" = `tipe: "efek"`. Idealnya feed ini real-time (WebSocket/SSE); untuk awal cukup di-polling.
+`telemetri[].tipe`: `"vdot" | "efek" | "dosis" | "sync" | "verif"`; `status`: `"terverifikasi" | "diteruskan" | "tersinkron" | null`; `video: true` menampilkan tombol **Lihat** (pratinjau Video VDOT) dan disertai `videoUrl` (alamat berkas yang bisa diputar browser). Filter "Dosis Terlewat" = `tipe: "dosis"`, "Efek Samping" = `tipe: "efek"`. Idealnya feed ini real-time (WebSocket/SSE); untuk awal cukup di-polling.
 
 **Objek intervensi / pasien faskes**
 ```json
