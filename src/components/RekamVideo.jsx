@@ -5,11 +5,18 @@ import '../styles/pengobatan.css';
 const MAKS_DETIK = 60;
 // Server online menolak video di atas 4 MB: bitrate dibuat kecil dan rekaman berhenti sendiri sebelum batas itu.
 const BITRATE = 400_000;
+const BITRATE_SUARA = 64_000; // Windows menaikkannya sendiri ke 96 kbps, dan 1 menit tetap di bawah batas
 const MAKS_BYTE = 3.8 * 1024 * 1024;
 
-// MP4 H.264 didahulukan: durasinya terbaca dan bisa diputar di semua browser nakes.
+// MP4 (H.264 + AAC) didahulukan: durasinya terbaca dan bisa diputar di semua browser nakes.
 // WebM hanya cadangan untuk browser yang tidak bisa merekam MP4 (mis. Firefox); dari Chrome/Edge durasinya tidak terbaca.
-const FORMAT = ['video/mp4;codecs=avc1.42E01E', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+const FORMAT = [
+  'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+  'video/mp4;codecs=avc1.42E01E,opus',
+  'video/webm;codecs=vp8,opus',
+  'video/webm',
+  'video/mp4',
+];
 
 const PESAN = {
   NotAllowedError: 'Izin kamera belum diberikan. Izinkan kamera untuk situs ini di pengaturan browser, lalu coba lagi.',
@@ -22,7 +29,7 @@ const mmss = (d) => `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`;
 const matikan = (stream) => stream?.getTracks().forEach((t) => t.stop());
 
 /**
- * Layar kamera untuk merekam video minum obat langsung di aplikasi (tanpa suara).
+ * Layar kamera untuk merekam video minum obat langsung di aplikasi, dengan suara bila mikrofon diizinkan.
  * onSelesai(file) = hasil rekaman, onUnggah = tombol unggah berkas bila kamera tidak bisa dipakai.
  */
 export default function RekamVideo({ onSelesai, onTutup, onUnggah }) {
@@ -40,8 +47,13 @@ export default function RekamVideo({ onSelesai, onTutup, onUnggah }) {
     let batal = false;
     let kamera = null;
     terbuka.current = true;
-    navigator.mediaDevices
-      .getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } } })
+    const video = { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } };
+    const buka = (audio) => navigator.mediaDevices.getUserMedia({ audio, video });
+    buka(true)
+      .catch((e) => {
+        if (batal) throw e;
+        return buka(false); // mikrofon tidak ada atau tidak diizinkan: tetap bisa merekam tanpa suara
+      })
       .then((s) => {
         if (batal) return matikan(s); // layar sudah ditutup sebelum izin diberikan
         kamera = s;
@@ -87,6 +99,7 @@ export default function RekamVideo({ onSelesai, onTutup, onUnggah }) {
       const rec = new MediaRecorder(stream, {
         mimeType: FORMAT.find((f) => MediaRecorder.isTypeSupported(f)),
         videoBitsPerSecond: BITRATE,
+        audioBitsPerSecond: BITRATE_SUARA,
         videoKeyFrameIntervalDuration: 2000, // MP4 dikirim per keyframe; tanpa ini ukuran terlambat diketahui
       });
       rec.ondataavailable = (e) => {
@@ -118,9 +131,10 @@ export default function RekamVideo({ onSelesai, onTutup, onUnggah }) {
     setPercobaan((n) => n + 1);
   };
 
-  let petunjuk = 'Membuka kamera. Pilih Izinkan bila browser bertanya.';
+  let petunjuk = 'Membuka kamera dan mikrofon. Pilih Izinkan bila browser bertanya.';
   if (merekam) petunjuk = 'Minum obatmu sekarang, lalu tekan Selesai.';
-  else if (stream) petunjuk = 'Pastikan wajah dan obat terlihat. Video tanpa suara, paling lama 1 menit.';
+  else if (stream?.getAudioTracks().length) petunjuk = 'Pastikan wajah dan obat terlihat. Suara ikut terekam, paling lama 1 menit.';
+  else if (stream) petunjuk = 'Pastikan wajah dan obat terlihat. Mikrofon tidak aktif, jadi video ini tanpa suara.';
 
   return (
     <div className="kamera" role="dialog" aria-modal="true" aria-label="Rekam video minum obat" onKeyDown={(e) => e.key === 'Escape' && onTutup()}>
